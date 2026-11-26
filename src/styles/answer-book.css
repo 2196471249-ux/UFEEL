@@ -1,0 +1,219 @@
+/* ============================================================
+   答案之书（2026-10-15 加）
+   ------------------------------------------------------------
+   一本书。写下问题 → ASK → 书开始翻 → 空格 / ANSWER 停下 →
+   信封弹出 → OPEN 看答案 → OK 合上 / 保存 收进手账。
+
+   🔴 灰阶铁律：纸是纸、墨是墨，不引入第三种颜色。
+   浅色 = 水彩纸（粗糙、有颗粒），深色 = 牛皮纸（暖褐、有纤维）。
+   这两套色都从既有主题里取：浅色近白 #FAFBF9 系，深色暖褐 226,190,150 系。
+   ============================================================ */
+#book, #env{
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+}
+#book{ z-index:49; background:rgba(250,251,249,.94); }
+body.dark #book{ background:rgba(24,18,14,.94); }
+/* display:flex 会盖掉 UA 的 [hidden] —— 必须显式翻译回来，踩过两次了 */
+#book[hidden], #env[hidden]{ display:none !important; }
+
+.bk-wrap{
+  width:100%; max-width:920px; height:100%;
+  display:flex; flex-direction:column; align-items:center;
+  gap:10px;
+}
+.bk-head{
+  width:100%; display:flex; align-items:center; justify-content:space-between;
+  padding:0 2px;
+}
+.bk-title{
+  font-family:"Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:14px; letter-spacing:.36em;
+  color:rgba(26,26,26,.60);
+}
+body.dark .bk-title{ color:rgba(226,190,150,.70); }
+.bk-x{
+  width:30px; height:30px; border-radius:50%; flex:none;
+  border:1px solid rgba(26,26,26,.14); background:none;
+  color:rgba(26,26,26,.55); font-size:17px; line-height:1; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .2s ease, border-color .2s ease;
+}
+.bk-x:hover{ transform:scale(1.08); border-color:rgba(26,26,26,.30); }
+body.dark .bk-x{ border-color:rgba(226,190,150,.20); color:rgba(226,190,150,.72); }
+body.dark .bk-x:hover{ border-color:rgba(226,190,150,.45); }
+
+.bk-stage{ flex:1; width:100%; position:relative; min-height:0; }
+#bookcv{ display:block; width:100%; height:100%; cursor:default; }
+
+/* ---- 小聊天框：写问题 + ASK ---- */
+.bk-bar{
+  flex:none;
+  display:flex; align-items:center; gap:8px;
+  width:min(540px,100%);
+  padding:6px 7px 6px 16px;
+  border-radius:22px;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(26,26,26,.10);
+  box-shadow:0 4px 18px rgba(26,26,26,.06);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  transition:border-color .35s ease, box-shadow .35s ease;
+}
+body.dark .bk-bar{
+  background:rgba(52,35,25,.66);
+  border-color:rgba(226,190,150,.16);
+  box-shadow:0 4px 18px rgba(0,0,0,.24);
+}
+.bk-inp{
+  flex:1; min-width:0; border:0; outline:none; background:none;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.4; color:rgba(26,26,26,.86);
+  padding:6px 0;
+}
+body.dark .bk-inp{ color:rgba(238,216,188,.90); }
+.bk-inp::placeholder{ color:rgba(26,26,26,.28); }
+body.dark .bk-inp::placeholder{ color:rgba(226,190,150,.32); }
+.bk-inp:disabled{ opacity:.42; }
+
+.bk-go, .bk-btn, .bk-ans{
+  flex:none;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+  border-radius:16px; border:1px solid rgba(26,26,26,.16);
+  background:rgba(26,26,26,.04);
+  color:rgba(26,26,26,.80);
+  transition:transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.bk-go{ padding:8px 16px; font-size:12px; letter-spacing:.20em; font-weight:500; }
+.bk-go:hover, .bk-btn:hover{ transform:scale(1.04); background:rgba(26,26,26,.09); }
+.bk-go:disabled{ opacity:.32; cursor:default; transform:none; background:rgba(26,26,26,.04); }
+.bk-ans{ padding:11px 34px; font-size:13px; letter-spacing:.34em; font-weight:500; }
+.bk-go[hidden], .bk-ans[hidden], .bk-btn[hidden]{ display:none !important; }
+body.dark .bk-go, body.dark .bk-btn, body.dark .bk-ans{
+  border-color:rgba(226,190,150,.24);
+  background:rgba(226,190,150,.07);
+  color:rgba(238,216,188,.88);
+}
+body.dark .bk-go:hover, body.dark .bk-btn:hover, body.dark .bk-ans:hover{
+  background:rgba(226,190,150,.15);
+}
+
+.bk-hint{
+  flex:none;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11px; letter-spacing:.05em; min-height:15px;
+  color:rgba(26,26,26,.34);
+  transition:color .3s ease;
+}
+body.dark .bk-hint{ color:rgba(226,190,150,.40); }
+.bk-hint.warn{ color:rgba(26,26,26,.66); }
+body.dark .bk-hint.warn{ color:rgba(238,216,188,.78); }
+
+/* ============================================================
+   信封 —— 停下来的那一页，装进信封里
+   ------------------------------------------------------------
+   结构就是一只真信封：背板(0) → 信纸(2) → 前口袋(3) → 封盖(4)。
+   打开时封盖绕上边翻转 180°，信纸随后从上口袋升出来。
+   🔴 信纸升起后要给 z-index:5 压在封盖之上，否则会被封盖挡住。
+      这一下是瞬变，但此刻信纸 opacity 还是 0，看不出来。
+   ============================================================ */
+#env{ z-index:53; background:rgba(250,251,249,.88); }
+body.dark #env{ background:rgba(24,18,14,.90); }
+
+.env-stage{ display:flex; flex-direction:column; align-items:center; gap:16px; }
+
+.env{
+  --eh:208px;
+  position:relative; width:344px; height:var(--eh);
+  perspective:900px;
+}
+.env-back{
+  position:absolute; inset:0; border-radius:4px;
+  background:#EFEEE5;
+  box-shadow:0 14px 36px rgba(26,26,26,.16);
+}
+body.dark .env-back{
+  background:#4A3524;
+  box-shadow:0 14px 36px rgba(0,0,0,.44);
+}
+.env-pocket{
+  position:absolute; inset:0; z-index:3; border-radius:4px;
+  background:#F6F5EE;
+  clip-path:polygon(0 0, 50% 40%, 100% 0, 100% 100%, 0 100%);
+  box-shadow:inset 0 -1px 0 rgba(26,26,26,.07);
+}
+body.dark .env-pocket{ background:#543C29; }
+.env-flap{
+  position:absolute; left:0; right:0; top:0; height:62%; z-index:4;
+  border:0; padding:0; cursor:pointer;
+  background:#E6E4D9;
+  clip-path:polygon(0 0, 100% 0, 50% 100%);
+  border-radius:4px 4px 0 0;
+  transform-origin:top center;
+  transform:rotateX(0deg);
+  transition:transform .66s cubic-bezier(.25,.6,.3,1), background .3s ease;
+}
+body.dark .env-flap{ background:#5E442E; }
+.env-flap:hover{ background:#DEDCD0; }
+body.dark .env-flap:hover{ background:#6A4E35; }
+.env.open .env-flap{ transform:rotateX(-180deg); }
+
+.env-card{
+  position:absolute; left:18px; right:18px; bottom:14px; z-index:2;
+  padding:18px 20px 20px;
+  border-radius:3px;
+  background:#FCFCF8;
+  border:1px solid rgba(26,26,26,.10);
+  box-shadow:0 10px 24px rgba(26,26,26,.10);
+  transform:translateY(12px) scale(.94);
+  opacity:0;
+  transition:transform .66s cubic-bezier(.2,.7,.3,1) .34s,
+             opacity .46s ease .34s;
+}
+body.dark .env-card{
+  background:#3B2A1D;
+  border-color:rgba(226,190,150,.16);
+  box-shadow:0 10px 24px rgba(0,0,0,.40);
+}
+.env.open .env-card{
+  z-index:5;
+  transform:translateY(calc(-1 * (var(--eh) - 58px))) scale(1);
+  opacity:1;
+}
+.env-q{
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11.5px; line-height:1.7; letter-spacing:.02em;
+  color:rgba(26,26,26,.46);
+  padding-bottom:11px; margin-bottom:13px;
+  border-bottom:1px solid rgba(26,26,26,.08);
+}
+body.dark .env-q{
+  color:rgba(226,190,150,.50);
+  border-bottom-color:rgba(226,190,150,.12);
+}
+.env-a{
+  font-family:"Source Han Serif SC","Songti SC","SimSun",serif;
+  font-size:16px; line-height:1.95; letter-spacing:.05em;
+  color:rgba(26,26,26,.86);
+}
+body.dark .env-a{ color:rgba(240,220,192,.90); }
+
+.env-btns{ display:flex; gap:12px; }
+.bk-btn{ padding:11px 30px; font-size:12px; letter-spacing:.30em; font-weight:500; }
+.env-hint{
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11px; letter-spacing:.05em; min-height:15px;
+  color:rgba(26,26,26,.36);
+}
+body.dark .env-hint{ color:rgba(226,190,150,.42); }
+
+@media (max-width:760px){
+  .bk-wrap{ max-width:100%; }
+  .bk-title{ font-size:13px; }
+  .env{ --eh:174px; width:288px; }
+  .env-card{ left:14px; right:14px; padding:15px 16px 17px; }
+  .env-a{ font-size:14.5px; line-height:1.85; }
+  .bk-btn{ padding:10px 22px; font-size:11px; letter-spacing:.22em; }
+  .bk-go{ padding:8px 13px; font-size:11px; letter-spacing:.16em; }
+}

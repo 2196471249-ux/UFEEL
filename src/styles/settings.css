@@ -1,0 +1,161 @@
+/* ---- 设置面板 ----
+   不做弹窗。从导航栏「设置」展开在对话框下方，保持同一套视觉语言。 */
+#settings{
+  pointer-events:auto;
+  width:100%;
+  box-sizing:border-box;
+  display:none;
+  flex-direction:column;
+  gap:11px;
+  padding:16px 18px;
+  border-radius:18px;
+  background:rgba(255,255,255,.66);
+  border:1px solid rgba(26,26,26,.08);
+  -webkit-backdrop-filter:blur(14px) saturate(1.05);
+  backdrop-filter:blur(14px) saturate(1.05);
+  box-shadow:0 8px 30px rgba(26,26,26,.07);
+}
+body.dark #settings{
+  background:rgba(52,35,25,.66);
+  border-color:rgba(226,190,150,.13);
+  box-shadow:0 8px 30px rgba(0,0,0,.28);
+}
+#settings.on{ display:flex; }
+
+.s-row{ display:flex; align-items:center; gap:11px; }
+/* 模型按钮行会换行（窄屏时按钮组挤不下） */
+.s-row-wrap{ flex-wrap:wrap; }
+.s-label{
+  flex:none; width:66px;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12px;
+  color:rgba(26,26,26,.48);
+}
+body.dark .s-label{color:rgba(226,190,150,.55)}
+.s-input{
+  box-sizing:border-box;
+  flex:1; min-width:0;
+  font-family:"Source Han Sans SC","PingFang SC",-apple-system,sans-serif;
+  font-size:13px; line-height:1.5;
+  color:rgba(26,26,26,.90);
+  background:rgba(255,255,255,.55);
+  border:1px solid rgba(26,26,26,.10);
+  border-radius:10px;
+  padding:7px 11px;
+  outline:none;
+  transition:border-color .4s ease;
+}
+body.dark .s-input{
+  color:rgba(238,214,180,.92);
+  background:rgba(30,20,14,.42);
+  border-color:rgba(226,190,150,.14);
+}
+.s-input:focus{ border-color:rgba(26,26,26,.26); }
+body.dark .s-input:focus{ border-color:rgba(226,190,150,.32); }
+
+/* 演示模式开关：小而安静 */
+.s-switch{
+  flex:none;
+  position:relative;
+  width:36px; height:20px;
+  border:0; padding:0; margin:0;
+  border-radius:999px;
+  background:rgba(26,26,26,.16);
+  cursor:pointer;
+  transition:background .45s ease;
+}
+body.dark .s-switch{background:rgba(226,190,150,.20)}
+.s-switch.on{ background:rgba(26,26,26,.44) }
+body.dark .s-switch.on{ background:rgba(226,190,150,.50) }
+.s-switch::after{
+  content:'';
+  position:absolute;
+  left:2px; top:2px;
+  width:16px; height:16px;
+  border-radius:50%;
+  background:#FDFEFC;
+  box-shadow:0 1px 3px rgba(0,0,0,.22);
+  transition:transform .45s cubic-bezier(.3,.8,.3,1);
+}
+.s-switch.on::after{ transform:translateX(16px); }
+
+.s-hint{
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11px; line-height:1.62;
+  color:rgba(26,26,26,.42);
+}
+body.dark .s-hint{color:rgba(226,190,150,.50)}
+
+/* 模型连接状态 */
+.s-state{
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11.5px;
+  line-height:1.55;
+  padding:6px 10px;
+  border-radius:9px;
+  letter-spacing:.01em;
+}
+/* 第二行：实际请求 URL / 服务端原文。等宽字体便于核对，break-all 防长串撑破 */
+.s-sub{
+  display:block;
+  margin-top:3px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:10.5px;
+  line-height:1.5;
+  word-break:break-all;
+  opacity:.66;
+}
+.s-state.demo{ background:rgba(26,26,26,.07); color:rgba(26,26,26,.62); }
+.s-state.warn{ background:rgba(26,26,26,.07); color:rgba(26,26,26,.62); }
+.s-state.ok  { background:rgba(26,26,26,.05); color:rgba(26,26,26,.50); }
+.s-state.bad { background:rgba(178,120,116,.16); color:rgba(158,74,70,.92); }
+body.dark .s-state.demo,
+body.dark .s-state.warn{ background:rgba(226,190,150,.12); color:rgba(226,190,150,.72); }
+body.dark .s-state.ok    { background:rgba(226,190,150,.08); color:rgba(226,190,150,.60); }
+body.dark .s-state.bad   { background:rgba(178,104,100,.20); color:rgba(226,158,150,.92); }
+
+.s-act{
+  flex:none;
+  border:1px solid rgba(26,26,26,.12);
+  background:rgba(255,255,255,.5);
+  border-radius:9px;
+  padding:6px 11px;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11.5px;
+  color:rgba(26,26,26,.62);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .4s ease, border-color .4s ease, color .4s ease;
+}
+body.dark .s-act{
+  border-color:rgba(226,190,150,.16);
+  background:rgba(30,20,14,.42);
+  color:rgba(226,190,150,.72);
+}
+.s-act:hover{ background:rgba(26,26,26,.09); color:rgba(26,26,26,.86); }
+body.dark .s-act:hover{ background:rgba(226,190,150,.14); color:rgba(238,214,180,.92); }
+.s-act[disabled]{ opacity:.45; cursor:default; }
+
+
+/* ---- 清空数据（公开版） ----
+   放在设置面板最后，上面一条分隔线把它和「配置」分开 ——
+   上面几行是「填什么」，这一行是「删什么」，不该混在一起。
+   无彩色铁律下不能用红色告警，改用一条分隔线 + 待触发时描边加深来表明它不可撤销。 */
+.s-danger{
+  margin-top:13px;
+  padding-top:13px;
+  border-top:1px solid rgba(26,26,26,.10);
+  flex-wrap:wrap;
+}
+body.dark .s-danger{ border-top-color:rgba(226,190,150,.14); }
+/* 待触发：描边与文字都加深，一眼看出「这一下和别的按钮不一样」 */
+.s-act.arm{
+  border-color:rgba(26,26,26,.34);
+  background:rgba(26,26,26,.10);
+  color:rgba(26,26,26,.88);
+}
+body.dark .s-act.arm{
+  border-color:rgba(226,190,150,.42);
+  background:rgba(226,190,150,.16);
+  color:rgba(238,214,180,.94);
+}

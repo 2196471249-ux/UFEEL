@@ -1,0 +1,27 @@
+@import "./scene.css";
+@import "./composer.css";
+@import "./settings.css";
+@import "./history.css";
+@import "./support-and-relaxation.css";
+@import "./review-and-journal.css";
+@import "./dialogs.css";
+@import "./reply.css";
+@import "./answer-book.css";
+@import "./responsive.css";
+@import "./personas.css";
+
+.storage-warning {
+  position: fixed;
+  z-index: 90;
+  top: 1rem;
+  left: 50%;
+  width: min(90vw, 28rem);
+  transform: translateX(-50%);
+  border: 1px solid #a67850;
+  border-radius: 0.75rem;
+  padding: .7rem 1rem;
+  background: #ffedda;
+  color: #412618;
+  font-size: .88rem;
+  text-align: center;
+}

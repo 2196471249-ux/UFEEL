@@ -1,0 +1,447 @@
+/* ============================================================
+   底部对话框 —— 书写区
+   ------------------------------------------------------------
+   位置：**LOGO 下方一点点**，水平居中，与 LOGO 对齐。
+   上边缘由 JS 按 LOGO 实际底部算（见 placePad），
+   不写死 top —— LOGO 是图片，高度随视口变（桌面 91px / 手机 63px），
+   写死 CSS 必然在某些宽度下错位。
+
+   「对话框下方到页面底部空着」→ 固定定位 + 上边缘固定，
+   输入框向下增高时底边跟着往下走，页面下方始终留白。
+   ============================================================ */
+#pad{
+  position:fixed;
+  left:50%;
+  top:26vh;                    /* JS 会按 LOGO 实际底部改写 */
+  transform:translateX(-50%);
+  width:620px;
+  max-width:calc(100vw - 40px);   /* 手机两侧留边距 */
+  z-index:7;                      /* 水面(0) → LOGO(5) → 潮汐(6) → 对话框(7) → 明暗钮(9) */
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  pointer-events:none;            /* 容器不吃鼠标，交给下面的子元素 */
+}
+
+/* ---- 对话框主体：圆角长条 + 半透明 + 磨砂 ----
+   浅色用近白的半透明（底下水面透得出一点），
+   深色用暖褐的半透明 —— 跟随主题，不写死一个颜色。
+
+   🔴 box-sizing:border-box 不能少。
+   #box 用 width:100%（= #pad 的 620px）再叠 padding 34px + border 2px，
+   在默认 content-box 下实测宽 656px —— 比容器宽 36px，两侧边距被吃掉了。 */
+#box{
+  box-sizing:border-box;
+  pointer-events:auto;
+  width:100%;
+  display:flex;
+  align-items:flex-end;           /* 团子贴底，输入区向上长 */
+  gap:12px;
+  padding:14px 16px 14px 18px;
+  border-radius:28px;             /* 圆角长条 */
+  background:rgba(255,255,255,.60);
+  border:1px solid rgba(26,26,26,.09);
+  box-shadow:0 4px 20px rgba(26,26,26,.06);
+  -webkit-backdrop-filter:blur(14px) saturate(1.05);
+  backdrop-filter:blur(14px) saturate(1.05);
+  transition:border-color .45s ease, box-shadow .45s ease,
+             background .45s ease;
+}
+/* 🔴 有内容时边框与阴影加深 —— 这是唯一的「我写了东西」提示。
+   过渡必须 ≥400ms（调性要求：所有动画都要慢、柔、不突兀）。 */
+#box.has{
+  border-color:rgba(26,26,26,.17);
+  box-shadow:0 7px 28px rgba(26,26,26,.11);
+}
+body.dark #box{
+  background:rgba(52,35,25,.58);
+  border-color:rgba(226,190,150,.15);
+  box-shadow:0 4px 20px rgba(0,0,0,.22);
+}
+body.dark #box.has{
+  border-color:rgba(226,190,150,.27);
+  box-shadow:0 7px 28px rgba(0,0,0,.30);
+}
+
+/* ---- 输入区（上边缘固定，向下增高）---- */
+#field{
+  box-sizing:border-box;
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+/* 归属日：输入框内部上方左侧，字号小 */
+/* 🔴 归属日与模型标识同一行：左边是日期，右边是当前模型。
+   用 flex 而不是各自 float —— 换行、缩放时都不会错位。 */
+#fieldTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:0 0 6px 2px;
+}
+#day{
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11px;
+  line-height:1;
+  letter-spacing:.02em;
+  color:rgba(26,26,26,.34);
+  transition:color .45s ease;
+}
+/* 模型标识：一个极小的文字按钮。
+   🔴 不写死颜色，跟随主题；且**永远显示当前用的哪个模型**——
+      用 select 下拉的话，界面上看不出在用哪个。 */
+#modelTag{
+  flex:none;
+  background:transparent;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:10.5px;
+  line-height:1.5;
+  letter-spacing:.01em;
+  color:rgba(26,26,26,.38);
+  border:1px solid rgba(26,26,26,.08);
+  border-radius:999px;
+  padding:2px 8px;
+  cursor:pointer;
+  white-space:nowrap;
+  max-width:52%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  transition:color .45s ease, border-color .45s ease, background .45s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+#modelTag:hover{
+  color:rgba(26,26,26,.72);
+  border-color:rgba(26,26,26,.18);
+  background:rgba(26,26,26,.05);
+}
+body.dark #modelTag{
+  color:rgba(226,190,150,.48);
+  border-color:rgba(226,190,150,.14);
+}
+body.dark #modelTag:hover{
+  color:rgba(238,214,180,.86);
+  border-color:rgba(226,190,150,.30);
+  background:rgba(226,190,150,.10);
+}
+/* 演示模式开着时标黄 —— 免得以为在真调用 */
+#modelTag.demo{
+  color:#8A6A2A;
+  border-color:rgba(190,150,60,.32);
+  background:rgba(240,214,140,.22);
+}
+body.dark #modelTag.demo{
+  color:#FFE9A8;
+  border-color:rgba(255,233,168,.34);
+  background:rgba(255,233,168,.12);
+}
+body.dark #day{color:rgba(226,190,150,.42)}
+/* 跨过午夜且语义延续时显示「X月X日 · 昨夜」，颜色略深一点提示这是昨天 */
+#day.past{color:rgba(26,26,26,.50)}
+body.dark #day.past{color:rgba(226,190,150,.62)}
+
+#ta{
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  color:rgba(26,26,26,.88);
+  background:none;
+  border:0;
+  outline:none;
+  padding:0;
+  margin:0;
+  resize:none;
+  /* 高度由 JS 按内容改写，这里只给上限与溢出策略 */
+  min-height:24px;
+  max-height:120px;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+}
+#ta::placeholder{color:rgba(26,26,26,.30);transition:color .45s ease}
+body.dark #ta{color:rgba(232,214,192,.90)}
+body.dark #ta::placeholder{color:rgba(226,190,150,.34)}
+
+/* 超过 120px 才出现滚动条，平时藏起来（不要一条常驻的灰条） */
+#ta::-webkit-scrollbar{width:3px}
+#ta::-webkit-scrollbar-thumb{background:rgba(26,26,26,.18);border-radius:2px}
+body.dark #ta::-webkit-scrollbar-thumb{background:rgba(226,190,150,.22)}
+
+/* ---- 团子容器 ----
+   40px 见方，不随输入内容变化。
+   呼吸浮动与状态切换在**两个独立层**上做，互不干扰（见后）。 */
+#dango{
+  pointer-events:auto;
+  position:relative;
+  width:40px;
+  height:40px;
+  flex:none;
+  border:0;
+  padding:0;
+  background:none;
+  cursor:pointer;             /* 始终可点，不置灰不锁定 */
+  -webkit-tap-highlight-color:transparent;
+  transform-origin:50% 100%;
+}
+/* 呼吸层：独立于状态层，永不停 */
+#dango .breath{
+  position:absolute;
+  inset:0;
+  animation:ufBreath 3.6s ease-in-out infinite;
+  pointer-events:none;
+}
+/* 🔴 幅度必须极小：1~2px 浮动 + 1~2% 缩放。
+   写大了立刻变成「弹跳的吉祥物」，不是「活着的小东西」。 */
+@keyframes ufBreath{
+  0%,100%{transform:translateY(1px)  scale(1.000)}
+  50%    {transform:translateY(-1px) scale(1.018)}
+}
+/* 状态层：只管表情与颜色，不碰位置 */
+#dango .face{
+  position:absolute;
+  inset:0;
+  transition:transform .5s cubic-bezier(.2,.7,.3,1);
+}
+
+/* ---- 团子本体 ----
+   四张参考图已去水印、去色、统一裁切成同尺寸透明底 PNG，
+   以 base64 内嵌（保持单文件 / 零外部依赖）。
+   四张叠在同一位置，靠 opacity 交叉淡入淡出切换 ——
+   换状态时不会「跳一下」，而是像表情慢慢变过去。 */
+#dango .tz{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  opacity:0;
+  transition:opacity .55s ease, filter .6s ease;
+  -webkit-user-drag:none;
+  user-select:none;
+  pointer-events:none;
+}
+/* data-st 只有四个值：want / think / soft / avoid
+   （soft 对应「温柔」，gentle 只是图片文件名） */
+#dango[data-st="want"]  .tz-want,
+#dango[data-st="think"] .tz-think,
+#dango[data-st="soft"]  .tz-gentle,
+#dango[data-st="avoid"] .tz-avoid{ opacity:1; }
+
+/* 深色模式：团子是深色墨团，直接压在 #241811 上等于看不见。
+   整张反相成「奶白团子」—— 只反 RGB、不动 alpha，
+   所以轮廓的柔边和五官的浓淡层次都原样保留。 */
+body.dark #dango .tz{ filter:invert(1) brightness(.93); }
+
+/* ---- 点头 / 歪头（空点击的临时反应）----
+   换成真图之后没有眼皮可眨，改成一个极轻的「点头」（纵向压 6%）。
+   歪头照旧。两者都是临时 class，播完由 JS 摘掉，不进状态机，
+   所以**不打断呼吸、不改状态**。 */
+@keyframes ufBlink{
+  0%,100%{transform:scaleY(1)}
+  44%,56%{transform:scaleY(.94)}
+}
+#dango.blink .tz{ animation:ufBlink .38s ease-in-out; }
+@keyframes ufTilt{
+  0%   {transform:rotate(0deg)}
+  30%  {transform:rotate(-9deg)}
+  70%  {transform:rotate(-6deg)}
+  100% {transform:rotate(0deg)}
+}
+#dango.tilt .face{ animation:ufTilt .62s cubic-bezier(.3,.7,.3,1); }
+
+/* ---- 排队列表（对话框下方）----
+   纯文字列表，每行右侧常驻一组小图标（编辑 / 删除 / 上移 / 下移）。
+   队列为空时整个容器隐藏 —— 规格要求「队列清空前不出现温柔」，
+   队列本身在空的时候也不该占位。 */
+#queue{
+  pointer-events:auto;
+  width:100%;
+  display:none;
+  flex-direction:column;
+  gap:2px;
+}
+#queue.on{display:flex}
+
+.q-row{
+  box-sizing:border-box;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:7px 10px 7px 12px;
+  border-radius:12px;
+  background:rgba(255,255,255,.42);
+  border:1px solid rgba(26,26,26,.06);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  transition:background .4s ease, border-color .4s ease;
+}
+body.dark .q-row{
+  background:rgba(52,35,25,.46);
+  border-color:rgba(226,190,150,.10);
+}
+.q-row.editing{background:rgba(255,255,255,.66);border-color:rgba(26,26,26,.16)}
+body.dark .q-row.editing{background:rgba(60,41,29,.66);border-color:rgba(226,190,150,.24)}
+
+/* 正文占满剩余宽度，把图标推到最右 —— 图标常驻，不靠悬停才出现 */
+.q-text{
+  flex:1;
+  min-width:0;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;
+  line-height:1.5;
+  color:rgba(26,26,26,.72);
+  word-break:break-word;
+  white-space:pre-wrap;
+}
+body.dark .q-text{color:rgba(232,214,192,.74)}
+
+/* 行内编辑态：原地变成 textarea，不弹窗、不跳走 */
+.q-edit-box{
+  display:none;
+  flex:1;
+  min-width:0;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;
+  line-height:1.5;
+  color:rgba(26,26,26,.88);
+  background:none;
+  border:0;
+  outline:none;
+  resize:none;
+  padding:0;
+  margin:0;
+  max-height:96px;
+}
+body.dark .q-edit-box{color:rgba(232,214,192,.90)}
+.q-row.editing .q-text{display:none}
+.q-row.editing .q-edit-box{display:block}
+
+/* 图标组：尺寸小、克制，永远可见 */
+.q-acts{
+  display:flex;
+  align-items:center;
+  gap:1px;
+  flex:none;
+  opacity:.42;
+  transition:opacity .4s ease;
+}
+.q-row:hover .q-acts, .q-row.editing .q-acts{opacity:.92}
+body.dark .q-acts{opacity:.50}
+body.dark .q-row:hover .q-acts, body.dark .q-row.editing .q-acts{opacity:.95}
+
+.q-act{
+  width:20px; height:20px;
+  display:flex; align-items:center; justify-content:center;
+  border:0; padding:0; margin:0;
+  background:none;
+  cursor:pointer;
+  color:rgba(26,26,26,.70);
+  border-radius:5px;
+  transition:background .35s ease, color .35s ease, opacity .35s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+body.dark .q-act{color:rgba(226,190,150,.78)}
+.q-act:hover{background:rgba(26,26,26,.07);color:rgba(26,26,26,.92)}
+body.dark .q-act:hover{background:rgba(226,190,150,.12);color:rgba(238,214,180,.95)}
+.q-act[disabled]{opacity:.25;cursor:default;pointer-events:none}
+.q-act svg{width:11px;height:11px;display:block}
+.q-act .s{stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* 序号：让「顺序」是看得见的，不只靠箭头暗示 */
+.q-idx{
+  flex:none;
+  font-size:10px;
+  line-height:20px;
+  width:14px;
+  text-align:right;
+  color:rgba(26,26,26,.30);
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+}
+body.dark .q-idx{color:rgba(226,190,150,.38)}
+
+/* 空态提示：不用弹窗，一行小字（规格：没有发送成功的弹窗） */
+#padNote{
+  pointer-events:none;
+  align-self:center;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11px;
+  letter-spacing:.02em;
+  color:rgba(26,26,26,.44);
+  background:rgba(255,255,255,.44);
+  border:1px solid rgba(26,26,26,.06);
+  border-radius:999px;
+  padding:5px 12px;
+  opacity:0;
+  transform:translateY(-3px);
+  transition:opacity .5s ease, transform .5s ease;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+body.dark #padNote{
+  color:rgba(226,190,150,.62);
+  background:rgba(52,35,25,.50);
+  border-color:rgba(226,190,150,.10);
+}
+#padNote.on{opacity:1;transform:translateY(0)}
+
+/* ---- 回应区（对话框右侧）----
+   一行行字从下往上浮出水面：每行 translateY + opacity，
+   行与行之间有延迟 —— 同时开始会像整体淡入，不像「浮上来」。 */
+.r-line{
+  display:block;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;
+  line-height:1.62;
+  color:rgba(26,26,26,.80);
+  /* 🔴 pre-wrap + pre-line 是「原样显示」的前提：
+     默认的 normal 会把模型输出里的连续空格、缩进全压掉，
+     Markdown 列表的层级也会被拉平。 */
+  white-space:pre-wrap;
+  word-break:break-word;
+  opacity:0;
+  transform:translateY(11px);
+  animation:rUp .52s cubic-bezier(.16,.84,.34,1) forwards;
+}
+body.dark .r-line{ color:rgba(232,214,192,.82); }
+@keyframes rUp{
+  0%  {opacity:0; transform:translateY(11px)}
+  100%{opacity:1; transform:translateY(0)}
+}
+/* 🔴 下沉必须**快于**上浮（380ms vs 520ms）。
+   否则旧回应还没沉完新回应就到了，两段字会糊在一起。 */
+@keyframes rDown{
+  0%  {opacity:1; transform:translateY(0)}
+  100%{opacity:0; transform:translateY(-9px)}
+}
+.r-line.sink{ animation:rDown .38s cubic-bezier(.4,0,.7,.2) forwards; }
+/* 淡出后彻底移除，不占位也不留不可见节点 */
+.r-line.gone{ display:none; }
+
+/* ---- 打字机行（2026-10-11）----
+   由 tzNewLine 建，字是一个个 appendData 追加进去的。
+   🔴 必须**关掉 rUp 入场动画**：否则每个新行都要先淡入一次，
+      刚打出来的头几个字会在半透明状态下被「淡入」盖过去，
+      看起来像字被吞了又吐出来。
+   :not(.sink) 是为了让下沉动画仍能覆盖（同为 0,2,0 特异性，靠顺序不可靠）。 */
+.r-line.tz:not(.sink){
+  animation:none;
+  opacity:1;
+  transform:none;
+}
+/* 旧回应的沉降容器。
+   🔴 absolute 是关键：旧行要 380ms 后才从 DOM 移除，
+      这期间新行被顶在下面，移除那一刻整段新回应会往上跳一下
+      —— 那一下比「一行行出现」本身更突兀。
+      装进 absolute 的盒子后，旧行立刻脱离文档流，
+      新回应从第一帧起就占住正确的位置，同时旧行在它上方淡出。 */
+.r-old{
+  position:absolute;
+  left:0;
+  width:100%;
+  pointer-events:none;
+}

@@ -1,0 +1,100 @@
+/* ---- 历史记录 ----
+   按**叙事段**分组，每段是一个「事件」。
+   分组键用 record.story（该条记录所属叙事段的开始日），
+   而不是 record.day —— 跨午夜的延续记录 day 不同但属于同一段。 */
+#history{
+  pointer-events:auto;
+  width:100%;
+  box-sizing:border-box;
+  display:none;
+  flex-direction:column;
+  gap:14px;
+  padding:16px 18px;
+  max-height:46vh;
+  overflow-y:auto;
+  border-radius:18px;
+  background:rgba(255,255,255,.66);
+  border:1px solid rgba(26,26,26,.08);
+  -webkit-backdrop-filter:blur(14px) saturate(1.05);
+  backdrop-filter:blur(14px) saturate(1.05);
+  box-shadow:0 8px 30px rgba(26,26,26,.07);
+  scrollbar-width:thin;
+}
+body.dark #history{
+  background:rgba(52,35,25,.66);
+  border-color:rgba(226,190,150,.13);
+  box-shadow:0 8px 30px rgba(0,0,0,.28);
+}
+#history.on{ display:flex; }
+#history::-webkit-scrollbar{width:3px}
+#history::-webkit-scrollbar-thumb{background:rgba(26,26,26,.18);border-radius:2px}
+body.dark #history::-webkit-scrollbar-thumb{background:rgba(226,190,150,.22)}
+
+.h-seg{ display:flex; flex-direction:column; gap:7px; }
+.h-seg-head{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11px;
+  letter-spacing:.03em;
+  color:rgba(26,26,26,.40);
+  padding-bottom:2px;
+  border-bottom:1px solid rgba(26,26,26,.06);
+}
+body.dark .h-seg-head{
+  color:rgba(226,190,150,.50);
+  border-bottom-color:rgba(226,190,150,.10);
+}
+.h-turn{ display:flex; gap:9px; align-items:flex-start; }
+.h-who{
+  flex:none;
+  width:15px;
+  font-size:10px;
+  line-height:1.7;
+  color:rgba(26,26,26,.28);
+  text-align:right;
+}
+body.dark .h-who{color:rgba(226,190,150,.34)}
+.h-txt{
+  flex:1;
+  min-width:0;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;
+  line-height:1.6;
+  color:rgba(26,26,26,.84);
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+body.dark .h-txt{color:rgba(232,214,192,.86)}
+.h-turn.me .h-txt{ color:rgba(26,26,26,.92); }
+body.dark .h-turn.me .h-txt{ color:rgba(240,222,196,.94); }
+/* 模型回应：缩进 + 稍淡，读起来是「另一个人在说话」 */
+.h-turn.ai .h-txt{ color:rgba(26,26,26,.62); }
+body.dark .h-turn.ai .h-txt{ color:rgba(226,190,150,.68); }
+/* 🔴 回应整段挂进来，一次 60 条的清单会把「写过的」整页撑爆。
+   超过 4 行就先收着，点「展开」才给全文 ——
+   全文在手账的附件里，那一页才是它该待的地方。 */
+.h-turn.ai.clamp .h-txt{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:4;
+  overflow:hidden;
+}
+.h-turn.ai .h-more{
+  flex:none; align-self:flex-start;
+  border:0; background:none; padding:2px 0 0;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:10.5px; line-height:1.6;
+  color:rgba(26,26,26,.34);
+  cursor:pointer; white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .3s ease;
+}
+.h-turn.ai .h-more:hover{ color:rgba(26,26,26,.62); }
+body.dark .h-turn.ai .h-more{ color:rgba(226,190,150,.38); }
+body.dark .h-turn.ai .h-more:hover{ color:rgba(226,190,150,.72); }
+.h-empty{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12px;
+  line-height:1.7;
+  color:rgba(26,26,26,.34);
+}
+body.dark .h-empty{color:rgba(226,190,150,.42)}

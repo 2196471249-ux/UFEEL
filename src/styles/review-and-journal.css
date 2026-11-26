@@ -1,0 +1,440 @@
+/* ============================================================
+   回顾页 · 齿轮轮系 + 情绪饼图
+   ------------------------------------------------------------
+   硬约束是「无彩色」，所以这两块全部走**灰阶**，靠明度分情绪：
+
+   · 齿轮 —— 墨线 + 半透明填充。悬浮/选中只加深线条，不变色。
+   · 饼图 —— 明度 = 情绪价（valence）。浅 = 积极，深 = 消极，
+               中间调 = 说不清的那一片（怀念、麻木、困惑…）。
+
+   🔴 两端都不做纯白 / 纯黑：最浅 rgb(207,202,193)，
+      最深 rgb(64,59,50)。纯白块在浅底卡片上会整块消失。
+   ============================================================ */
+/* ---- 板块标题 ---- */
+.rv-title{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; line-height:1.4; letter-spacing:.10em;
+  color:rgba(26,26,26,.46);
+  padding:0 2px 11px;
+  border-bottom:1px solid rgba(26,26,26,.07);
+  margin-bottom:12px;
+}
+body.dark .rv-title{
+  color:rgba(226,190,150,.58);
+  border-bottom-color:rgba(226,190,150,.10);
+}
+
+.rv-gearbox{
+  position:relative;
+  display:flex; align-items:center; gap:2px;
+  margin-bottom:4px;
+  --g-line:rgba(26,26,26,.50);
+  --g-fill:rgba(255,255,255,.52);
+  --g-hub:rgba(26,26,26,.05);
+  --g-txt:rgba(26,26,26,.72);
+  --g-hi:rgba(26,26,26,.90);
+}
+body.dark .rv-gearbox{
+  --g-line:rgba(226,190,150,.56);
+  --g-fill:rgba(52,35,25,.50);
+  --g-hub:rgba(226,190,150,.07);
+  --g-txt:rgba(226,190,150,.82);
+  --g-hi:rgba(240,224,198,.94);
+}
+.rv-arrow{
+  flex:none;
+  width:26px; height:40px;
+  border:0; padding:0; margin:0;
+  background:none;
+  color:var(--g-line);
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:15px; line-height:40px;
+  cursor:pointer;
+  opacity:.52;
+  transition:opacity .35s ease, transform .22s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.rv-arrow:hover{ opacity:1; }
+.rv-arrow:active{ transform:scale(.86); }
+.rv-arrow[disabled]{ opacity:.14; cursor:default; }
+.rv-gears{ flex:1; min-width:0; }
+.rv-gears svg{ display:block; width:100%; height:auto; }
+.g-body{ fill:var(--g-fill); stroke:var(--g-line); stroke-width:1.3; }
+.g-hub{ fill:var(--g-hub); stroke:var(--g-line); stroke-width:1.1; }
+.g-spoke{ fill:none; stroke:var(--g-line); stroke-width:1.6; stroke-linecap:round; }
+.g-date{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  fill:var(--g-txt); text-anchor:middle;
+}
+.g-hit{ fill:transparent; cursor:pointer; }
+.g-wrap{ transition:opacity .45s ease; }
+.g-wrap.ghost{ opacity:.26; }
+.g-wrap.ghost .g-hit{ cursor:default; }
+.g-wrap.ghost .g-body{ fill:none; }
+.g-wrap.live:hover .g-body,
+.g-wrap.live:hover .g-hub{ stroke:var(--g-hi); }
+.g-wrap.on .g-body{ stroke:var(--g-hi); stroke-width:2; }
+.g-wrap.on .g-hub{ stroke:var(--g-hi); }
+.g-wrap.on .g-date{ fill:var(--g-hi); }
+.rv-gear-empty{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12px; line-height:1.7; text-align:center;
+  color:rgba(26,26,26,.34);
+  padding:0 10px 16px;
+}
+body.dark .rv-gear-empty{ color:rgba(226,190,150,.44); }
+
+/* ---- 情绪饼图 ---- */
+.rv-pie{
+  box-sizing:border-box;
+  margin:8px 0 22px;
+  padding:14px 16px 15px;
+  border-radius:16px;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(26,26,26,.09);
+  box-shadow:0 6px 22px rgba(26,26,26,.06);
+  animation:rvPieIn .42s cubic-bezier(.22,.61,.36,1) both;
+}
+body.dark .rv-pie{
+  background:rgba(52,35,25,.62);
+  border-color:rgba(226,190,150,.12);
+  box-shadow:0 6px 22px rgba(0,0,0,.26);
+}
+@keyframes rvPieIn{
+  from{ opacity:0; transform:translateY(10px) scale(.985); }
+  to  { opacity:1; transform:none; }
+}
+/* ---- 来源告示：没接上 AI 时必须看得见，不能混在灰色小字里 ---- */
+.rv-src-warn{
+  box-sizing:border-box;
+  margin:0 0 12px;
+  padding:9px 11px;
+  border-radius:10px;
+  border:1px solid rgba(26,26,26,.16);
+  background:rgba(26,26,26,.045);
+  font-size:11px; line-height:1.7;
+  color:rgba(26,26,26,.60);
+}
+.rv-src-warn b{ color:rgba(26,26,26,.84); font-weight:600; }
+body.dark .rv-src-warn{
+  border-color:rgba(226,190,150,.20);
+  background:rgba(226,190,150,.06);
+  color:rgba(226,190,150,.66);
+}
+body.dark .rv-src-warn b{ color:rgba(240,224,198,.92); }
+
+/* ---- 手账 ----
+   🔴 手写感的字**先走系统字体栈，不内嵌字体文件**：
+      中文全字库 5~10MB，内嵌会把单文件直接撑爆。
+      Mac 有 Hanzipen / Hannotate，Windows 有华文行楷 / 楷体，
+      两台机器上长得不一样，但都能读。
+      等版式定下来，再考虑子集化（切常用 3500 字约 300~800KB）内嵌，
+      那时候跨设备才真正一致。 */
+.dy-page{
+  --dy-hand:"Hanzipen SC","Hannotate SC","华文行楷","STXingkai","Xingkai SC",
+            "楷体","KaiTi","STKaiti",cursive;
+  box-sizing:border-box;
+  margin:0 0 14px; padding:16px 18px 17px;
+  border-radius:12px;
+  border:1px solid rgba(26,26,26,.09);
+  background:rgba(255,233,168,.10);
+}
+body.dark .dy-page{
+  border-color:rgba(226,190,150,.13);
+  background:rgba(226,190,150,.05);
+}
+.dy-date{
+  font-family:var(--dy-hand);
+  font-size:13.5px; letter-spacing:.10em;
+  color:rgba(26,26,26,.42);
+  margin-bottom:11px; padding-bottom:9px;
+  border-bottom:1px solid rgba(26,26,26,.06);
+}
+body.dark .dy-date{
+  color:rgba(226,190,150,.52);
+  border-bottom-color:rgba(226,190,150,.09);
+}
+.dy-body{
+  font-family:var(--dy-hand);
+  font-size:15.5px; line-height:2.1;
+  color:rgba(26,26,26,.86);
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+body.dark .dy-body{ color:rgba(240,224,198,.88); }
+/* 🔴 旧写法的日记还挂着时，明说一句。
+   闷声把它当新的挂着，等于让上一版的毛病继续冒充这一版。 */
+.dy-stale{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:10.5px; line-height:1.7;
+  color:rgba(26,26,26,.38);
+  margin-bottom:8px; padding:6px 9px;
+  border-left:2px solid rgba(26,26,26,.14);
+  background:rgba(26,26,26,.03);
+  border-radius:0 5px 5px 0;
+}
+body.dark .dy-stale{
+  color:rgba(226,190,150,.44);
+  border-left-color:rgba(226,190,150,.18);
+  background:rgba(226,190,150,.04);
+}
+.dy-wait{ color:rgba(26,26,26,.30); }
+body.dark .dy-wait{ color:rgba(226,190,150,.40); }
+.dy-foot{ display:flex; align-items:center; gap:10px; margin-top:13px; }
+.dy-btn{
+  flex:none;
+  border:1px solid rgba(26,26,26,.12);
+  background:none; border-radius:999px;
+  padding:4px 11px;
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:10.5px; line-height:1.6;
+  color:rgba(26,26,26,.42);
+  cursor:pointer; white-space:nowrap;
+  transition:border-color .3s ease, color .3s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.dy-btn:hover{ border-color:rgba(26,26,26,.26); color:rgba(26,26,26,.70); }
+.dy-btn[disabled]{ opacity:.45; }
+body.dark .dy-btn{ color:rgba(226,190,150,.46); border-color:rgba(226,190,150,.14); }
+body.dark .dy-btn:hover{ color:rgba(226,190,150,.72); border-color:rgba(226,190,150,.28); }
+
+/* ---- 手账 · 附件：那天收到的一份清单 ----
+   正文写的是「他那天怎么过的」，附件是「那天他收到了什么」。
+   🔴 必须写明是团子给的：不标来源，它会读成日记里他自己写的一段，
+      那就跟「日记里一个字都不能是别人说的」这条规矩撞上了。 */
+.dy-att{
+  margin-top:13px; padding-top:11px;
+  border-top:1px dashed rgba(26,26,26,.16);
+}
+body.dark .dy-att{ border-top-color:rgba(226,190,150,.16); }
+.dy-att-h{
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11.5px; line-height:1.65; letter-spacing:.05em;
+  color:rgba(26,26,26,.54);
+}
+body.dark .dy-att-h{ color:rgba(226,190,150,.62); }
+.dy-att-src{
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:10px; line-height:1.6;
+  color:rgba(26,26,26,.30);
+  margin-top:1px;
+}
+body.dark .dy-att-src{ color:rgba(226,190,150,.36); }
+.dy-att-b{
+  margin-top:7px;
+  max-height:220px; overflow-y:auto;
+  padding-right:8px;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12.5px; line-height:1.85;
+  color:rgba(26,26,26,.70);
+  white-space:pre-wrap; word-break:break-word;
+  scrollbar-width:thin;
+}
+body.dark .dy-att-b{ color:rgba(232,214,192,.74); }
+.dy-att-b::-webkit-scrollbar{width:7px}
+.dy-att-b::-webkit-scrollbar-track{background:transparent}
+.dy-att-b::-webkit-scrollbar-thumb{
+  background:rgba(26,26,26,.20);
+  border:2px solid transparent; border-radius:4px; background-clip:content-box;
+}
+body.dark .dy-att-b::-webkit-scrollbar-thumb{
+  background:rgba(226,190,150,.24); background-clip:content-box;
+}
+
+.rv-pie-h{ display:flex; align-items:baseline; gap:9px; margin-bottom:12px; }
+.rv-pie-d{ font-size:13px; color:rgba(26,26,26,.84); }
+body.dark .rv-pie-d{ color:rgba(240,224,198,.90); }
+.rv-pie-src{ font-size:10.5px; color:rgba(26,26,26,.32); }
+body.dark .rv-pie-src{ color:rgba(226,190,150,.42); }
+.rv-pie-body{ display:flex; gap:18px; align-items:center; flex-wrap:wrap; justify-content:center; }
+.rv-pie-svg{ flex:none; width:200px; height:200px; }
+.rv-pie-svg svg{ display:block; width:100%; height:100%; }
+.rv-ring{ fill:none; stroke:rgba(26,26,26,.10); stroke-width:1; }
+body.dark .rv-ring{ stroke:rgba(226,190,150,.12); }
+/* 🔴 扇区之间的分隔只靠这条描边，不去动扇形的角度。
+   之前为了让块之间「有缝」，把每块弧的起止角往里缩了一点 ——
+   缩出来的不是缝，是每块都缺一个角，形状就散了。 */
+.rv-pie{ --rv-sep:rgba(252,250,246,.94); }
+body.dark .rv-pie{ --rv-sep:rgba(40,28,20,.92); }
+.rv-slice{ stroke:var(--rv-sep, rgba(252,250,246,.94)); stroke-width:1.2;
+           stroke-linejoin:round; }
+.rv-legend{ flex:1; min-width:170px; display:flex; flex-direction:column; gap:7px; }
+.rv-lg{ display:flex; align-items:center; gap:9px; font-size:12.5px; line-height:1.55;
+        color:rgba(26,26,26,.74); }
+body.dark .rv-lg{ color:rgba(232,214,192,.82); }
+.rv-sw{ flex:none; width:11px; height:11px; border-radius:3px;
+        border:1px solid rgba(26,26,26,.18); }
+body.dark .rv-sw{ border-color:rgba(226,190,150,.22); }
+.rv-lg-n{ flex:1; min-width:0; }
+.rv-lg-p{ flex:none; color:rgba(26,26,26,.40); font-variant-numeric:tabular-nums; }
+body.dark .rv-lg-p{ color:rgba(226,190,150,.50); }
+/* 合计 100% —— 让「加起来正好 100」这句话有个可以当场核对的地方 */
+.rv-lg-sum{
+  margin-top:2px; padding-top:7px;
+  border-top:1px solid rgba(26,26,26,.07);
+  font-size:10.5px; color:rgba(26,26,26,.30);
+  font-variant-numeric:tabular-nums;
+}
+body.dark .rv-lg-sum{
+  border-top-color:rgba(226,190,150,.10);
+  color:rgba(226,190,150,.38);
+}
+.rv-pie-foot{ margin-top:11px; }
+.rv-remood{
+  border:1px solid rgba(26,26,26,.12);
+  background:none; border-radius:999px;
+  padding:4px 11px;
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:10.5px; line-height:1.6;
+  color:rgba(26,26,26,.42);
+  cursor:pointer; white-space:nowrap;
+  transition:border-color .3s ease, color .3s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.rv-remood:hover{ border-color:rgba(26,26,26,.26); color:rgba(26,26,26,.70); }
+.rv-remood[disabled]{ opacity:.45; }
+body.dark .rv-remood{ color:rgba(226,190,150,.46); border-color:rgba(226,190,150,.14); }
+body.dark .rv-remood:hover{ color:rgba(226,190,150,.72); border-color:rgba(226,190,150,.28); }
+.rv-pie-tip{ margin-top:10px; font-size:11px; line-height:1.65;
+             color:rgba(26,26,26,.30); }
+body.dark .rv-pie-tip{ color:rgba(226,190,150,.40); }
+
+/* ---- 回顾页 ---- */
+.rv-stats{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:10px;
+  margin-bottom:20px;
+}
+@media (max-width:520px){ .rv-stats{ grid-template-columns:repeat(2, 1fr); } }
+.rv-stat{
+  box-sizing:border-box;
+  padding:11px 10px;
+  border-radius:12px;
+  background:rgba(26,26,26,.045);
+  text-align:center;
+}
+body.dark .rv-stat{ background:rgba(226,190,150,.08); }
+.rv-n{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:21px; line-height:1.15; font-weight:500;
+  color:rgba(26,26,26,.88);
+}
+body.dark .rv-n{ color:rgba(240,224,198,.90); }
+.rv-l{
+  margin-top:4px;
+  font-size:11px; line-height:1;
+  color:rgba(26,26,26,.38);
+}
+body.dark .rv-l{ color:rgba(226,190,150,.48); }
+
+.rv-curve{ margin-bottom:22px; }
+.rv-curve svg{ display:block; width:100%; height:120px; }
+.rv-x{
+  display:flex; justify-content:space-between; gap:10px;
+  margin-top:6px;
+  font-size:10.5px; line-height:1.4;
+  color:rgba(26,26,26,.32);
+}
+body.dark .rv-x{ color:rgba(226,190,150,.42); }
+
+.rv-sec{ margin-bottom:22px; }
+.rv-sh{
+  font-size:12px;
+  color:rgba(26,26,26,.42);
+  padding-bottom:6px;
+  margin-bottom:10px;
+  border-bottom:1px solid rgba(26,26,26,.07);
+}
+body.dark .rv-sh{
+  color:rgba(226,190,150,.52);
+  border-bottom-color:rgba(226,190,150,.12);
+}
+
+.rv-layer{ margin-bottom:12px; }
+.rv-layer-n{
+  font-size:11px;
+  color:rgba(26,26,26,.34);
+  margin-bottom:5px;
+}
+body.dark .rv-layer-n{ color:rgba(226,190,150,.44); }
+.rv-mem{
+  position:relative;
+  display:flex; align-items:flex-start; gap:10px;
+  padding:8px 10px;
+  margin-bottom:5px;
+  border-radius:10px;
+  background:rgba(26,26,26,.035);
+}
+body.dark .rv-mem{ background:rgba(226,190,150,.07); }
+.rv-mem-t{
+  flex:1; min-width:0;
+  font-size:12.5px; line-height:1.65;
+  color:rgba(26,26,26,.76);
+  white-space:pre-wrap; word-break:break-word;
+}
+body.dark .rv-mem-t{ color:rgba(232,214,192,.80); }
+.rv-x-del{
+  flex:none;
+  border:0; background:none; padding:0; margin:0;
+  font-size:10.5px; line-height:1.7;
+  color:rgba(26,26,26,.30);
+  cursor:pointer;
+  transition:color .35s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.rv-x-del:hover{ color:rgba(160,80,72,.85); }
+body.dark .rv-x-del{ color:rgba(226,190,150,.40); }
+
+.rv-then{
+  padding:11px 12px;
+  margin-bottom:9px;
+  border-radius:12px;
+  background:rgba(26,26,26,.035);
+}
+body.dark .rv-then{ background:rgba(226,190,150,.07); }
+.rv-then-t{
+  font-size:13px; line-height:1.8;
+  color:rgba(26,26,26,.80);
+  white-space:pre-wrap; word-break:break-word;
+}
+body.dark .rv-then-t{ color:rgba(232,214,192,.84); }
+.rv-then-d{
+  margin-top:7px;
+  font-size:11px;
+  color:rgba(26,26,26,.32);
+}
+body.dark .rv-then-d{ color:rgba(226,190,150,.42); }
+
+/* 「让它记住」：每行常驻，克制 */
+.rv-remember{
+  flex:none; align-self:flex-start;
+  border:1px solid rgba(26,26,26,.10);
+  background:none;
+  border-radius:999px;
+  padding:2px 8px;
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:10.5px; line-height:1.6;
+  color:rgba(26,26,26,.34);
+  cursor:pointer; white-space:nowrap;
+  opacity:.55;
+  transition:opacity .35s ease, color .35s ease, border-color .35s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.h-turn:hover .rv-remember{ opacity:1; }
+.rv-remember.on{
+  opacity:1;
+  color:#8A6A2A;
+  border-color:rgba(190,150,60,.34);
+  background:rgba(240,214,140,.18);
+}
+body.dark .rv-remember{ color:rgba(226,190,150,.40); border-color:rgba(226,190,150,.14); }
+body.dark .rv-remember.on{ color:#FFE9A8; border-color:rgba(255,233,168,.32); background:rgba(255,233,168,.10); }
+
+/* 闸门命中的记录：如实说明「这段没有发出去」 */
+.h-note{
+  margin:4px 0 10px 24px;
+  font-size:11px; line-height:1.65;
+  color:rgba(150,90,84,.80);
+}
+body.dark .h-note{ color:rgba(226,158,150,.72); }

@@ -1,0 +1,266 @@
+/* 人格选择按钮，使用当前主题的胶囊样式。 */
+#personaBar{
+  pointer-events:auto;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+.pbar-caps{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:6px;
+}
+.p-cap{
+  flex:none;
+  border:1px solid rgba(26,26,26,.12);
+  background:rgba(255,255,255,.50);
+  border-radius:999px;
+  padding:4px 12px;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11.5px;
+  line-height:1.4;
+  color:rgba(26,26,26,.58);
+  cursor:pointer;
+  white-space:nowrap;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  transition:background .4s ease, border-color .4s ease, color .4s ease;
+}
+body.dark .p-cap{
+  border-color:rgba(226,190,150,.16);
+  background:rgba(30,20,14,.42);
+  color:rgba(226,190,150,.72);
+}
+.p-cap:hover{ background:rgba(26,26,26,.09); color:rgba(26,26,26,.88); }
+body.dark .p-cap:hover{ background:rgba(226,190,150,.14); color:rgba(238,214,180,.92); }
+.p-cap.on{
+  background:rgba(26,26,26,.13);
+  border-color:rgba(26,26,26,.30);
+  color:rgba(26,26,26,.95);
+  font-weight:600;
+}
+body.dark .p-cap.on{
+  background:rgba(226,190,150,.20);
+  border-color:rgba(226,190,150,.42);
+  color:#FFF3DC;
+}
+.p-cap .dot{
+  width:5px; height:5px; border-radius:50%;
+  background:currentColor;
+  opacity:0;
+  transition:opacity .4s ease;
+  flex:none;
+}
+.p-cap.on .dot{ opacity:1; }
+/* 胶囊下方小字：自动实际人格 / Kimi 浅提示，都只轻声说 */
+.pbar-sub{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+  width:100%;
+}
+.pbar-tag{
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:10.5px;
+  line-height:1.5;
+  letter-spacing:.02em;
+  text-align:center;
+  color:rgba(26,26,26,.40);
+}
+body.dark .pbar-tag{ color:rgba(226,190,150,.55); }
+
+/* 游客点「自动」的登录引导弹窗：骨架复用 .ac-box，只单独限宽 */
+#pbarLogin{
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  z-index:52; padding:24px;
+  background:rgba(250,251,249,.94);
+}
+body.dark #pbarLogin{ background:rgba(24,18,14,.94); }
+#pbarLogin[hidden]{ display:none !important; }
+.pbl-box{ max-width:420px; }
+.pbl-p{ margin:0 0 10px; }
+.pbl-p:last-child{ margin-bottom:0; }
+.pbl-dim{ color:rgba(26,26,26,.48); font-size:12px; }
+body.dark .pbl-dim{ color:rgba(226,190,150,.52); }
+
+/* 人格切换条：手机上胶囊略收紧，允许换行但不溢出 */
+@media (max-width:480px){
+  .pbar-caps{ gap:5px; }
+  .p-cap{ padding:3px 10px; font-size:11px; }
+  .pbar-tag{ font-size:10px; }
+}
+
+/* ============================================================
+   首次登录邀请 + 偏好调查弹窗（2026-10 新增）
+   骨架同样复用 .ac-box；灰阶配色，不靠颜色表达选中。
+   ============================================================ */
+#invite, #prefSurvey{
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  z-index:52; padding:24px;
+  background:rgba(250,251,249,.94);
+}
+body.dark #invite, body.dark #prefSurvey{ background:rgba(24,18,14,.94); }
+#invite[hidden], #prefSurvey[hidden]{ display:none !important; }
+.iv-box{ max-width:420px; }
+.ps-box{ max-width:560px; }
+
+/* 调查：4 张场景卡片，每张 3 个单选项（整块可点） */
+.ps-lead{ margin:0 0 12px; font-size:12px; color:rgba(26,26,26,.52); }
+body.dark .ps-lead{ color:rgba(226,190,150,.60); }
+.ps-card{
+  border:1px solid rgba(26,26,26,.10);
+  border-radius:12px;
+  padding:11px 13px 12px;
+  margin-bottom:10px;
+  transition:border-color .3s ease;
+}
+body.dark .ps-card{ border-color:rgba(226,190,150,.14); }
+.ps-card.miss{ border-color:rgba(26,26,26,.45); }
+body.dark .ps-card.miss{ border-color:rgba(226,190,150,.55); }
+.ps-q{
+  display:flex; gap:8px; align-items:baseline;
+  font-size:12.5px; line-height:1.6;
+  color:rgba(26,26,26,.88);
+  margin-bottom:8px;
+}
+body.dark .ps-q{ color:rgba(240,224,198,.92); }
+.ps-q .ps-n{
+  flex:none;
+  font-size:10.5px; line-height:1;
+  border:1px solid rgba(26,26,26,.30);
+  border-radius:999px;
+  padding:3px 7px;
+  color:rgba(26,26,26,.55);
+}
+body.dark .ps-q .ps-n{ border-color:rgba(226,190,150,.35); color:rgba(226,190,150,.65); }
+.ps-opts{ display:flex; flex-direction:column; gap:6px; }
+.ps-opt{
+  display:flex; gap:9px; align-items:flex-start;
+  border:1px solid rgba(26,26,26,.12);
+  background:rgba(255,255,255,.5);
+  border-radius:10px;
+  padding:8px 11px;
+  font-family:inherit;
+  font-size:12px; line-height:1.65;
+  color:rgba(26,26,26,.66);
+  cursor:pointer; text-align:left;
+  transition:background .3s ease, border-color .3s ease, color .3s ease;
+}
+body.dark .ps-opt{
+  border-color:rgba(226,190,150,.16);
+  background:rgba(30,20,14,.42);
+  color:rgba(226,190,150,.72);
+}
+.ps-opt:hover{ background:rgba(26,26,26,.06); }
+body.dark .ps-opt:hover{ background:rgba(226,190,150,.10); }
+/* 圆圈：选中时圆心填实，形状表达，不依赖颜色 */
+.ps-opt .ps-r{
+  flex:none;
+  box-sizing:border-box;
+  width:14px; height:14px; margin-top:3px;
+  border:1.5px solid rgba(26,26,26,.35);
+  border-radius:50%;
+  position:relative;
+}
+body.dark .ps-opt .ps-r{ border-color:rgba(226,190,150,.45); }
+.ps-opt .ps-r::after{
+  content:''; position:absolute;
+  left:50%; top:50%; transform:translate(-50%,-50%) scale(0);
+  width:6px; height:6px; border-radius:50%;
+  background:rgba(26,26,26,.85);
+  transition:transform .25s ease;
+}
+body.dark .ps-opt .ps-r::after{ background:rgba(240,224,198,.92); }
+.ps-opt.on{
+  border-color:rgba(26,26,26,.34);
+  background:rgba(26,26,26,.07);
+  color:rgba(26,26,26,.92);
+}
+body.dark .ps-opt.on{
+  border-color:rgba(226,190,150,.44);
+  background:rgba(226,190,150,.13);
+  color:rgba(238,214,180,.95);
+}
+.ps-opt.on .ps-r::after{ transform:translate(-50%,-50%) scale(1); }
+
+/* 本机人格库 */
+#vault{
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  z-index:52; padding:24px;
+  background:rgba(250,251,249,.94);
+}
+body.dark #vault{ background:rgba(24,18,14,.94); }
+#vault[hidden]{ display:none !important; }
+.vt-box{ max-width:660px; width:100%; }
+.vt-lead{ margin:0 0 12px; font-size:12.5px; line-height:1.7; color:rgba(26,26,26,.72); }
+body.dark .vt-lead{ color:rgba(240,224,198,.85); }
+.vt-bar{ display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.vt-card{
+  border:1px solid rgba(26,26,26,.10);
+  border-radius:12px;
+  padding:11px 13px 12px;
+  margin-bottom:10px;
+}
+body.dark .vt-card{ border-color:rgba(226,190,150,.14); }
+.vt-card .vt-cap{ font-size:10.5px; color:rgba(26,26,26,.42); margin:8px 0 4px; }
+body.dark .vt-card .vt-cap{ color:rgba(226,190,150,.50); }
+.vt-field{
+  width:100%; box-sizing:border-box;
+  border:1px solid rgba(26,26,26,.14);
+  border-radius:8px;
+  background:rgba(255,255,255,.55);
+  color:rgba(26,26,26,.85);
+  font-family:inherit; font-size:12px; line-height:1.65;
+  padding:7px 9px;
+}
+body.dark .vt-field{
+  border-color:rgba(226,190,150,.18);
+  background:rgba(30,20,14,.45);
+  color:rgba(240,224,198,.92);
+}
+.vt-name{ font-weight:600; font-size:13px; }
+.vt-ta{ min-height:210px; resize:vertical; }
+.vt-save{ float:right; }
+
+/* ============================================================
+   记忆辅助：回答下挂的小附注（.mem-note，2026-10 新增）
+   默认收起，整块放进 #reply，新一轮打字机会自然收走。
+   ============================================================ */
+.mem-note{
+  margin:9px 2px 2px;
+  font-size:11px; line-height:1.6;
+  color:rgba(26,26,26,.42);
+}
+body.dark .mem-note{ color:rgba(226,190,150,.50); }
+.mem-note .mn-btn{
+  border:none; background:none; padding:0;
+  font:inherit; color:inherit; cursor:pointer;
+  text-decoration:underline dotted rgba(26,26,26,.35);
+  text-underline-offset:2px;
+}
+body.dark .mem-note .mn-btn{ text-decoration-color:rgba(226,190,150,.4); }
+.mem-note .mn-list{ display:none; margin:6px 0 2px; padding:0; list-style:none; }
+.mem-note.open .mn-list{ display:block; }
+.mem-note .mn-list li{ position:relative; margin:3px 0; padding-left:12px; }
+.mem-note .mn-list li::before{ content:'·'; position:absolute; left:3px; }
+
+/* ---- 新组件的极窄屏收尾（≤380px，iPhone SE / 老安卓）---- */
+@media (max-width:380px){
+  .pbar-caps{ gap:4px; }
+  .p-cap{ padding:3px 8px; font-size:10.5px; }
+  .pbar-tag{ font-size:9.5px; }
+  /* 弹窗外边距收一档，320px 宽也留得出呼吸空间 */
+  #invite, #prefSurvey, #vault, #pbarLogin{ padding:14px; }
+  .vt-bar{ gap:6px; }
+  .vt-card{ padding:10px 11px 11px; }
+  .vt-ta{ min-height:170px; }
+  .mem-note{ font-size:10.5px; }
+}

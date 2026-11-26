@@ -1,0 +1,4 @@
+# Copy to .dev.vars. Use a development key and keep .dev.vars out of Git.
+MODEL_API_KEY=
+# MODEL_BASE_URL=https://api.deepseek.com
+# MODEL_NAME=deepseek-flash

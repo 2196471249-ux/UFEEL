@@ -1,0 +1,102 @@
+/* 正在打字的那一行：光标挂在其 ::after 上，跟着末字自动走。
+   🔴 只给「正在打的那一行」加，不是所有行 —— 全加就变成一堆光标在闪。
+   两种状态：
+     .live       字正在往外吐 —— 柔闪（opacity 1↔.28）。
+                 字在动的时候再用 steps 硬闪会显得躁；
+     .live.wait  队列空了、还在等模型 —— 硬闪（steps），像终端待命。 */
+.r-line.live::after{
+  content:'';
+  display:inline-block;
+  /* 1.5px：1px 在 13px 字号下太细，而打字机模式下光标要连续挂上好几秒，
+     得一眼能找到它。浏览器按设备像素取整，高分屏上是 3 个物理像素。 */
+  width:1.5px;
+  height:1em;
+  margin-left:2px;
+  vertical-align:-.14em;
+  background:rgba(26,26,26,.46);
+  animation:ufCaretSoft .9s ease-in-out infinite;
+}
+.r-line.live.wait::after{ animation:ufCaret 1s steps(1) infinite; }
+body.dark .r-line.live::after{ background:rgba(226,190,150,.56); }
+@keyframes ufCaretSoft{ 0%,100%{opacity:1} 50%{opacity:.28} }
+@keyframes ufCaret{ 0%,49%{opacity:1} 50%,100%{opacity:0} }
+
+/* ---- 回应显示（对话框右侧）---- */
+#reply{
+  pointer-events:none;          /* 默认不挡水面；可滚时由 .rep-scroll 打开，见下 */
+  position:absolute;
+  left:100%;
+  top:0;
+  margin-left:18px;
+  width:300px;
+  /* 🔴 2026-10-10 19:05 改。原来这里是
+       `height:320px; justify-content:flex-end; overflow:hidden`
+     目的是「裁掉最早那几行、保证最新一行可见」，
+     但代价是**内容真的被裁掉了** —— 模型写了 40 行，
+     界面上只有 20 行能读。这与「多长就是多长」直接冲突。
+
+     改成：高度自适应内容 + 超出可滚动 + 播完自动滚到底。
+     「多长」= 全部内容都在，只是需要滚一下。
+
+     ⚠️ 也别用 column-reverse：我先试过，
+        它把第一个子元素放到底部，等于把显示顺序整个倒过来
+        （实测第 1 行 top=300、第 4 行 top=237，读反了）。 */
+  max-height:58vh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch;
+}
+/* 🔴 2026-10-11 修：面板是 pointer-events:none，
+   副作用是**滚动条看得见却抓不住**，长回应根本读不到头。
+   做法：只在「内容真的溢出」时挂 .rep-scroll 打开鼠标 ——
+   短回应照旧把点击透给水面，长回应才变成可以拖、可以滚。 */
+#reply.rep-scroll{
+  pointer-events:auto;
+  cursor:default;
+  overscroll-behavior:contain;        /* 滚到底别把整页一起带着走 */
+}
+/* 滚动条：命中区 9px、可见粗细 5px（透明 border + background-clip）。
+   原来是 3px —— 鼠标几乎抓不住。 */
+#reply::-webkit-scrollbar{width:9px}
+#reply::-webkit-scrollbar-track{background:transparent}
+#reply::-webkit-scrollbar-thumb{
+  background:rgba(26,26,26,.24);
+  border:2px solid transparent;
+  border-radius:5px;
+  background-clip:content-box;
+}
+#reply.rep-scroll:hover::-webkit-scrollbar-thumb{
+  background:rgba(26,26,26,.40);
+  background-clip:content-box;
+}
+body.dark #reply::-webkit-scrollbar-thumb{
+  background:rgba(226,190,150,.26);
+  background-clip:content-box;
+}
+body.dark #reply.rep-scroll:hover::-webkit-scrollbar-thumb{
+  background:rgba(226,190,150,.46);
+  background-clip:content-box;
+}
+/* 🔴 2026-10-11 修：断点从 1080 提到 1280。
+   侧栏要放得下，视口至少得有
+     对话框 620 + 右边 (18 间隙 + 300 面板) × 2 = 1256px
+   —— 原来 1081~1255px 这一段，回应面板和它的滚动条
+      被 `html,body{overflow:hidden}` 直接裁到屏幕外，
+      「看得见一点点、拉不动、读不全」就是这个。
+   现在这一段改走下方布局，内容完整可见。 */
+@media (max-width:1280px){
+  /* 屏幕不够宽时回应改为排在对话框下方，不硬挤到右边 */
+  #reply{
+    position:relative;        /* 不是 static —— .r-old 需要定位上下文 */
+    width:100%;
+    margin-left:0;
+    max-height:32vh;
+  }
+}
+@media (max-width:760px){
+  #pad{width:auto;left:20px;right:20px;transform:none;max-width:none}
+  #box{padding:12px 12px 12px 14px;border-radius:24px;gap:10px}
+  #ta{font-size:14px}
+  #day{font-size:10px}
+}

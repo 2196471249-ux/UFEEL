@@ -1,0 +1,158 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#FAFBF9}
+body.dark{background:#241811}
+canvas{display:block;width:100vw;height:100vh;cursor:default}
+
+/* ============================================================
+   深色模式 · 星焰鼠标专用层（2026-10-17）
+   ------------------------------------------------------------
+   独立画布：固定全屏、不吃任何鼠标、压在所有界面之上。
+   默认不显示，只在深色模式 + 鼠标环境下由 JS 开启。
+   ============================================================ */
+#star{
+  position:fixed;left:0;top:0;
+  width:100vw;height:100vh;
+  z-index:9999;
+  pointer-events:none;
+  display:none;
+}
+body.dark #star{display:block}
+/* 深色模式下系统鼠标一律藏掉，由白色星焰接管。
+   !important 用来压过各按钮自己的 cursor:pointer。 */
+body.dark, body.dark *{cursor:none !important}
+/* 触屏（手机/平板）没有 hover 鼠标，星焰不启用，系统光标也别动 */
+@media (hover:none){
+  body.dark #star{display:none !important}
+  body.dark, body.dark *{cursor:auto !important}
+}
+
+/* LOGO：固定在顶部居中，压在水面上但不吃鼠标事件 */
+#logo{
+  position:fixed;
+  left:50%;
+  top:14vh;
+  transform:translateX(-50%);
+  z-index:5;                /* 水面之上、按钮之下 */
+  width:260px;
+  height:auto;
+  pointer-events:none;      /* 鼠标穿透：不影响水面交互 */
+  user-select:none;
+  -webkit-user-drag:none;
+  /* 原图是黑色字 + 透明底；深色模式用滤镜反色成白字 */
+  filter:brightness(0);
+  transition:filter .3s ease;
+}
+body.dark #logo{filter:invert(1) brightness(1.55) saturate(0);}
+
+#btn{
+  position:fixed;top:20px;right:20px;z-index:9;
+  width:38px;height:38px;border-radius:50%;
+  border:1px solid rgba(0,0,0,.18);
+  background:rgba(255,255,255,.75);
+  color:#3A3A38;cursor:pointer;font-size:17px;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:transform .2s ease, background .2s ease;
+}
+#btn:hover{transform:scale(1.08)}
+body.dark #btn{
+  background:rgba(64,43,29,.75);
+  border-color:rgba(226,190,150,.20);
+  color:#E6D2BA;
+}
+@media (max-width:760px){
+  #logo{width:180px}
+}
+
+/* ============================================================
+   潮汐导航栏（只做浅色模式）
+   ------------------------------------------------------------
+   层级：水面 canvas(0) → LOGO(5) → 潮汐栏(6) → 明暗按钮(9)
+   ============================================================ */
+#hot{
+  position:fixed;
+  left:0; top:0;
+  height:100vh;
+  width:25vw;              /* 由 JS 实时改写（1/6 ~ 1/4 屏之间律动） */
+  overflow:hidden;         /* 裁掉超出当前宽度的浪尖 */
+  z-index:6;
+  /* 🔴 #hot 永远不吃鼠标。不能因为「进入热区要给按钮 hover」就整块开auto ——
+     那样左1/5 屏的水面涟漪会被整片挡死。
+     真正需要 pointer-events 的只有 #nav（按钮那一小条），单独在它身上开。 */
+  pointer-events:none;
+  transition:opacity .4s ease;
+}
+/* 🔴 深色模式只隐藏**潮汐本体**（canvas），不隐藏导航按钮。
+   「潮汐栏只做浅色模式」指的是那几层水膜；
+   导航按钮是另一个东西 —— 深色下把它也藏掉，
+   就等于深色下打不开设置面板、填不了 API 密钥。 */
+/* 🔴 深色模式只换掉**水膜**，不隐藏这块画布：
+   深色下左侧挂一道深麻布帷幕（drawCurtain），鼠标进来才拉开露出按钮。
+   水膜是浅色的东西，深色下它就该换材质，而不是把整块藏掉
+   —— 藏掉等于深色下导航栏「几乎没有设计」。 */
+body.dark #tide{display:block}
+body.dark #hot{opacity:1}
+/* 帷幕拉开后布堆在左边约 30px，按钮整体右移一点，别被布压住；
+   淡入延后 0.16s —— 让布先拉开一道缝，按钮再浮出来。 */
+body.dark #nav{padding-left:54px; transition:opacity .5s ease .16s}
+/* 导航栏文字统一灰蓝（钟老师 2026-10-11 指定）。
+   浅色底用灰蓝 #5A7390（再做深一档 #4A6076 就偏黑、蓝味很弱）；
+   深色底用浅灰蓝 rgba(169,188,203,.90)。
+   圆点 .dot 同步统一成同一个灰蓝（钟老师 2026-10-11 追加确认），
+   只有 hover 那一下仍跳黄白光 #FFE9A8 —— 那是他早先认可的手感，不动。 */
+body.dark .nbtn{color:rgba(169,188,203,.90)}
+body.dark .nbtn .dot{background:rgba(169,188,203,.90)}
+body.dark .nbtn:hover{color:#FFE9A8}
+body.dark .nbtn:hover .dot{background:#FFE9A8;box-shadow:0 0 12px 3px rgba(255,233,168,.70)}
+body.dark .nbtn:hover .txt{text-shadow:0 0 10px rgba(255,233,168,.55)}
+
+/* 潮汐画布自身永不捕获鼠标，由外层 #hot 负责。
+   画布固定按最大宽度 25vw 分配像素，宽度律动交给 #hot 的 overflow 裁切 ——
+   每帧改 canvas.width 会反复重分配画布内存，代价远大于一次裁切。 */
+#tide{
+  position:absolute; left:0; top:0;
+  width:25vw; height:100vh;
+  pointer-events:none;
+}
+
+#nav{
+  position:absolute; left:0; top:0;
+  height:100%;
+  padding-left:40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;      /* 垂直居中 */
+  gap:18px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .45s ease;
+}
+#hot.on #nav{opacity:1;pointer-events:auto}
+
+.nbtn{
+  display:flex; align-items:center; gap:12px;
+  background:none; border:0; padding:4px 6px 4px 0;
+  font-family:"Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:17px; font-weight:400; line-height:1;
+  color:#5A7390;        /* 灰蓝（中档，浅色底上看得出蓝味） */
+  cursor:pointer;
+  transform-origin:left center;
+  transition:transform .22s cubic-bezier(.2,.7,.3,1), color .22s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.nbtn .dot{
+  width:11px; height:11px; border-radius:50%;
+  background:#5A7390;   /* 灰蓝，与文字同色 */
+  flex:none;
+  transition:background .22s ease, box-shadow .22s ease;
+}
+.nbtn:hover{transform:scale(1.2);color:#FFE9A8}
+.nbtn:hover .dot{
+  background:#FFE9A8;
+  box-shadow:0 0 12px 3px rgba(255,233,168,.85);
+}
+.nbtn:hover .txt{text-shadow:0 0 10px rgba(255,233,168,.75)}
+
+@media (max-width:760px){
+  #nav{padding-left:26px;gap:14px}
+  .nbtn{font-size:15px}
+}

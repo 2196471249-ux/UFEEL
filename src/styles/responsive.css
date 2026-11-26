@@ -1,0 +1,137 @@
+/* ============================================================
+   全设备自适应（2026-10-17 统一补丁段）
+   ------------------------------------------------------------
+   原则：只动布局 / 尺寸 / 间距，一个字的文案与功能都不改；
+   宽屏电脑（>760px 且屏不矮）完全不进这些规则，效果原样保留。
+   四件事：
+     ① 手机上左侧导航热区只有 25vw，按钮文字会被 #hot 的
+        overflow:hidden 切掉（深色模式还被 body.dark #nav 的
+        54px padding 压过）—— 打开时把热区放宽到装得下整行字。
+     ② #settings 原来没有最大高度，屏矮时底下几行直接被
+        html,body{overflow:hidden} 裁掉、够不着 —— 限高 + 自身滚动。
+     ③ iPhone 对小于 16px 的输入框聚焦会强制放大页面，
+        放大后 fixed 布局全错位 —— 触屏手机上输入框统一 16px。
+     ④ 小屏弹窗 / 表格 / 饼图 / 信封等固定宽度件逐一松绑。
+   ============================================================ */
+
+/* 横竖屏切换时别让浏览器自行放大文字 */
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+
+/* 修复原 ≤1280 断点的遗漏：#reply 从绝对右侧改为下方时，没把
+   基础样式里的 left:100% 清掉 —— position:relative 下 left:100%
+   仍把整块向右推一个面板宽，手机和窄屏电脑上模型回应整屏跑没影 */
+@media (max-width:1280px){
+  #reply{ left:auto; }
+}
+
+/* ---- 手机（≤760px）---- */
+@media (max-width:760px){
+  /* LOGO 再往上收一点，给下方面板让出高度（#pad 顶部由 JS 跟随） */
+  #logo{ top:9vh; }
+
+  /* ① 导航热区：JS 每帧给 #hot 写内联宽度（深色写死 25vw），
+     必须 !important 才压得住。放宽后 #tide 画布仍只占 25vw，
+     多出来的区域是透明的（底下就是全屏水面），视觉无缝。 */
+  #hot{ width:min(200px, 56vw) !important; }
+  /* 展开时热区提到对话框(z7)之上、明暗钮(z9)之下：手机对话框
+     占满宽，不抬层级的话中间几个导航按钮被压住点不到 */
+  #hot.on{ z-index:8; }
+  /* 深色模式原 54px 缩进在手机上把文字顶出热区，这里收回 */
+  body.dark #nav{ padding-left:30px; }
+
+  /* ② 面板限高：LOGO(9vh+图高) + 输入条约 270px，剩下的给面板，
+     再矮也保底 140px，自身滚动，内容永远够得着 */
+  #settings, #history{
+    max-height:max(140px, calc(100vh - 270px));
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  /* 输入区内部：日期与模型标签允许挤一点，模型名超长仍省略号 */
+  #fieldTop{ gap:8px; }
+  #modelTag{ max-width:62%; }
+
+  /* 排队行：图标组收紧，正文多让点宽度 */
+  .q-row{ gap:8px; padding-left:10px; padding-right:8px; }
+  .q-acts{ gap:0; }
+
+  /* 面板内边距收一档 */
+  #settings{ padding:13px 14px; gap:10px; }
+  #history{ padding:13px 14px; }
+
+  /* 回顾页：饼图与图例本来就会换行，间距收窄 */
+  .rv-pie{ padding:12px 13px 13px; margin-bottom:18px; }
+  .rv-pie-h{ flex-wrap:wrap; gap:5px 9px; }
+
+  /* 找人聊：热线条目两个 nowrap 在窄屏会顶破，允许折行 */
+  .tk-hot .hn{ flex-wrap:wrap; row-gap:2px; }
+  .tk-hot .hn b{ white-space:normal; }
+  .tk-hot .hn .hd{ margin-left:0; }
+  /* 姓名 / 电话并排的那行改成上下排 */
+  .tk-row{ flex-wrap:wrap; }
+  .tk-row .tk-in{ flex-basis:100%; }
+
+  /* 手账底部按钮行允许换行 */
+  .dy-foot{ flex-wrap:wrap; row-gap:8px; }
+
+  /* 答案之书：信封 288px 在 320px 屏上还差几像素，按屏宽收 */
+  .env{ width:min(288px, calc(100vw - 32px)); }
+  .bk-bar{ gap:6px; padding-left:13px; }
+}
+
+/* ---- 触屏手机：输入框 16px，防 iPhone 聚焦强制放大 ---- */
+@media (max-width:760px) and (hover:none) and (pointer:coarse){
+  input, textarea, select{ font-size:16px !important; }
+}
+
+/* ---- 更窄的小屏（≤380px，iPhone SE / 老安卓）---- */
+@media (max-width:380px){
+  #btn{ top:14px; right:14px; }
+  #nav{ padding-left:22px; }
+  body.dark #nav{ padding-left:26px; }
+  .nbtn{ font-size:14px; gap:10px; }
+
+  #pad{ gap:8px; }
+  #box{ padding:10px 10px 10px 12px; gap:9px; }
+  #dango{ width:36px; height:36px; }
+
+  #settings, #history{ padding:11px 12px; }
+
+  .s-label{ width:58px; }
+
+  .rv-pie-svg{ width:168px; height:168px; }
+  .rv-legend{ min-width:0; }
+  .rv-x{ overflow-x:auto; padding-bottom:3px; }
+
+  /* 弹窗四周留白减小，内框装得下更多 */
+  #pv, #acct, #mgmt, #book, #env{ padding:14px; }
+  .pv-body{ padding:12px 15px 15px; }
+  .pv-head, .pv-foot{ padding-left:15px; padding-right:15px; }
+  .ac-body{ padding:13px 15px 15px; }
+  .ac-head{ padding:13px 15px 11px; }
+  .ac-foot{ padding:11px 15px 14px; }
+
+  /* 用量账本表格：整块横向滚，不挤压单元格 */
+  .usg-tbl{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .usg-tbl th, .usg-tbl td{ white-space:nowrap; }
+
+  /* 价格表：输入框允许缩到比默认最小宽度更窄 */
+  .pr-in, .pr-cur{ min-width:0; }
+
+  /* 隐私弹窗两个按钮挤一行会顶破，允许换行 */
+  .pv-btns{ flex-wrap:wrap; row-gap:9px; }
+}
+
+/* ---- 矮屏电脑 / 笔记本（宽度够但高度不够，如 1366×768 缩放后）----
+   LOGO 不动、布局外观不动，只把 #settings 限高 + 自身滚动，
+   避免最下面几行（含清空数据）被 body 的 overflow:hidden 裁掉。 */
+@media (min-width:761px) and (max-height:820px){
+  #settings{
+    max-height:max(210px, calc(100vh - 330px));
+    overflow-y:auto;
+  }
+}
+/* 更矮的屏：LOGO 也往上提一档，多挤出一条空间 */
+@media (min-width:761px) and (max-height:700px){
+  #logo{ top:8vh; }
+}

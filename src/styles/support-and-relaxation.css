@@ -1,0 +1,396 @@
+/* ============================================================
+   找人聊 · 三层
+   ------------------------------------------------------------
+   客服（AI / 人工）· 免费心理咨询 · 专业咨询。
+
+   🔴 层次只做一层纵深：一级三张卡片，二级在同一块面板里换内容，
+      靠面包屑 + 返回上下。**不做弹窗套弹窗** ——
+      弹窗一多，人得先想「我现在在第几层」，那就谈不上简洁明了。
+
+   🔴 .tk-risk 不是「客服的一个分类」，它是 AI 接手**之前**的拦截层。
+      命中就不给 AI 回答，直接给人和热线。样式上它也是唯一
+      边框最重的那块 —— 视觉上就该比别的东西更"硬"。
+
+   配色沿用板块那套灰阶：底 rgba(255,255,255,.52)、墨线 rgba(26,26,26,.09)。
+   无彩色铁律照旧 —— 连错误提示都不用红，只加深墨色。
+   ============================================================ */
+.tk-crumb{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11.5px; line-height:1.4; letter-spacing:.06em;
+  color:rgba(26,26,26,.38);
+  display:flex; align-items:center; gap:6px; margin:-4px 0 10px;
+}
+body.dark .tk-crumb{ color:rgba(226,190,150,.44); }
+.tk-crumb .sep{ opacity:.45; }
+.tk-crumb .now{ color:rgba(26,26,26,.7); }
+body.dark .tk-crumb .now{ color:rgba(226,190,150,.76); }
+.tk-back{
+  font:inherit; border:0; background:none; cursor:pointer; padding:0; margin:0;
+  color:rgba(26,26,26,.5); font-size:11.5px; letter-spacing:.06em;
+}
+.tk-back:hover{ color:rgba(26,26,26,.8); }
+body.dark .tk-back{ color:rgba(226,190,150,.5); }
+body.dark .tk-back:hover{ color:rgba(226,190,150,.82); }
+
+.tk-lead{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; line-height:1.78; color:rgba(26,26,26,.6);
+  padding:0 2px 4px; white-space:pre-wrap;
+}
+body.dark .tk-lead{ color:rgba(226,190,150,.66); }
+
+/* ---- 一级 / 二级：入口卡 ---- */
+.tk-cards{ display:flex; flex-direction:column; gap:9px; }
+.tk-card{
+  font:inherit; text-align:left; cursor:pointer; display:block;
+  width:100%; box-sizing:border-box; padding:13px 15px; border-radius:14px;
+  background:rgba(255,255,255,.52); border:1px solid rgba(26,26,26,.09);
+  transition:background .18s, border-color .18s, transform .18s;
+}
+.tk-card:hover{
+  background:rgba(255,255,255,.8); border-color:rgba(26,26,26,.17);
+  transform:translateY(-1px);
+}
+body.dark .tk-card{ background:rgba(255,255,255,.045); border-color:rgba(226,190,150,.13); }
+body.dark .tk-card:hover{ background:rgba(255,255,255,.09); border-color:rgba(226,190,150,.27); }
+.tk-card .k{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:13.5px; font-weight:600; line-height:1.45;
+  color:rgba(26,26,26,.88); display:flex; align-items:center; gap:8px;
+}
+body.dark .tk-card .k{ color:rgba(240,222,196,.92); }
+.tk-card .k .ar{ margin-left:auto; opacity:.32; font-weight:400; font-size:14px; }
+.tk-card .d{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12px; line-height:1.72; color:rgba(26,26,26,.52); margin-top:5px;
+}
+body.dark .tk-card .d{ color:rgba(226,190,150,.6); }
+.tk-card .m{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11px; line-height:1.5; color:rgba(26,26,26,.36);
+  margin-top:7px; letter-spacing:.04em;
+}
+body.dark .tk-card .m{ color:rgba(226,190,150,.42); }
+
+.tk-sec{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12px; letter-spacing:.08em; color:rgba(26,26,26,.46);
+  margin:16px 0 8px; padding:0 2px;
+}
+body.dark .tk-sec{ color:rgba(226,190,150,.54); }
+
+/* ---- 输入框：该有输入框的地方就有 ---- */
+.tk-field{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11.5px; letter-spacing:.05em; color:rgba(26,26,26,.44);
+  display:block; margin:13px 0 6px; padding:0 2px;
+}
+body.dark .tk-field{ color:rgba(226,190,150,.5); }
+.tk-field .op{ opacity:.6; }
+.tk-in, .tk-ta{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:13px; line-height:1.65; color:rgba(26,26,26,.86);
+  width:100%; box-sizing:border-box; padding:9px 11px; border-radius:11px;
+  background:rgba(255,255,255,.6); border:1px solid rgba(26,26,26,.11);
+  outline:none; resize:none;
+  transition:border-color .18s, background .18s;
+}
+.tk-in:focus, .tk-ta:focus{ border-color:rgba(26,26,26,.28); background:rgba(255,255,255,.84); }
+body.dark .tk-in, body.dark .tk-ta{
+  background:rgba(255,255,255,.06); color:rgba(240,222,196,.9);
+  border-color:rgba(226,190,150,.16);
+}
+body.dark .tk-in:focus, body.dark .tk-ta:focus{
+  border-color:rgba(226,190,150,.38); background:rgba(255,255,255,.11);
+}
+.tk-ta{ min-height:76px; }
+.tk-row{ display:flex; gap:8px; align-items:stretch; }
+.tk-row .tk-in{ flex:1; min-width:0; }
+
+/* ---- 按钮 ---- */
+.tk-btn{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; letter-spacing:.06em; cursor:pointer;
+  padding:9px 17px; border-radius:11px; white-space:nowrap;
+  background:rgba(26,26,26,.86); color:#F7F3EA;
+  border:1px solid rgba(26,26,26,.86); transition:opacity .18s;
+}
+.tk-btn:hover{ opacity:.86; }
+body.dark .tk-btn{ background:rgba(226,190,150,.9); color:#241811; border-color:rgba(226,190,150,.9); }
+.tk-btn.ghost{ background:none; color:rgba(26,26,26,.66); border-color:rgba(26,26,26,.16); }
+.tk-btn.ghost:hover{ background:rgba(255,255,255,.5); }
+body.dark .tk-btn.ghost{ background:none; color:rgba(226,190,150,.7); border-color:rgba(226,190,150,.22); }
+body.dark .tk-btn.ghost:hover{ background:rgba(255,255,255,.06); }
+.tk-btns{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+/* 打电话：这一页最重要的一个动作，给足点击区 */
+.tk-call{
+  display:flex; align-items:center; justify-content:center;
+  width:100%; box-sizing:border-box; margin-top:10px;
+  font-size:13px; padding:11px 16px; text-decoration:none;
+}
+.tk-note{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11px; line-height:1.7; color:rgba(26,26,26,.38);
+  margin-top:9px; padding:0 2px; white-space:pre-wrap;
+}
+body.dark .tk-note{ color:rgba(226,190,150,.44); }
+.tk-err{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11.5px; line-height:1.6; color:rgba(26,26,26,.82);
+  margin-top:9px; padding:8px 11px; border-radius:10px;
+  background:rgba(26,26,26,.055); border:1px solid rgba(26,26,26,.16);
+}
+body.dark .tk-err{
+  color:rgba(240,222,196,.86); background:rgba(255,255,255,.05);
+  border-color:rgba(226,190,150,.26);
+}
+
+/* ---- AI 客服对话 ---- */
+.tk-log{ display:flex; flex-direction:column; gap:14px; }
+.tk-turn{ display:flex; flex-direction:column; gap:7px; }
+.tk-q{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; line-height:1.7; color:rgba(26,26,26,.46);
+  padding-left:11px; border-left:2px solid rgba(26,26,26,.12);
+}
+body.dark .tk-q{ color:rgba(226,190,150,.5); border-left-color:rgba(226,190,150,.16); }
+.tk-ans{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:13px; line-height:1.85; color:rgba(26,26,26,.82);
+  white-space:pre-wrap; min-height:1.85em;
+}
+body.dark .tk-ans{ color:rgba(240,222,196,.86); }
+/* 打字机光标 —— 与回应区同一套柔闪，两处观感一致 */
+.tk-ans.live::after{
+  content:''; display:inline-block; width:1.5px; height:1em;
+  margin-left:2px; vertical-align:-.14em;
+  background:rgba(26,26,26,.46);
+  animation:ufCaretSoft .9s ease-in-out infinite;
+}
+body.dark .tk-ans.live::after{ background:rgba(226,190,150,.56); }
+.tk-chips{ display:flex; flex-wrap:wrap; gap:7px; }
+.tk-chip{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11.5px; line-height:1.5; cursor:pointer;
+  padding:6px 11px; border-radius:9px;
+  background:rgba(255,255,255,.5); border:1px solid rgba(26,26,26,.1);
+  color:rgba(26,26,26,.6); transition:background .18s, border-color .18s;
+}
+.tk-chip:hover{ background:rgba(255,255,255,.82); border-color:rgba(26,26,26,.2); }
+body.dark .tk-chip{
+  background:rgba(255,255,255,.05); color:rgba(226,190,150,.62);
+  border-color:rgba(226,190,150,.13);
+}
+body.dark .tk-chip:hover{ background:rgba(255,255,255,.1); border-color:rgba(226,190,150,.27); }
+
+/* ============================================================
+   放松一下 · 呼吸引导
+   ------------------------------------------------------------
+   不联网、不调 API、不落库 —— 纯前端，断网也能用。
+   圆环的涨落就是呼吸本身：它涨你就吸，它落你就呼。
+   所以这里**不给音效、不给振动**，只靠一个在动的东西带着走。
+   ============================================================ */
+.rx-lead{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; line-height:1.85; color:rgba(26,26,26,.5);
+  margin:2px 0 4px; white-space:pre-wrap;
+}
+body.dark .rx-lead{ color:rgba(226,190,150,.6); }
+.rx-done{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; line-height:1.8; color:rgba(26,26,26,.62);
+  padding:11px 13px; border-radius:12px; margin-bottom:4px;
+  background:rgba(255,255,255,.55); border:1px solid rgba(26,26,26,.08);
+}
+body.dark .rx-done{
+  color:rgba(240,222,196,.8); background:rgba(255,255,255,.05);
+  border-color:rgba(226,190,150,.14);
+}
+.rx-cards{ display:flex; flex-direction:column; gap:9px; margin-top:6px; }
+.rx-card{
+  font:inherit; text-align:left; cursor:pointer; display:block;
+  width:100%; box-sizing:border-box; padding:12px 15px; border-radius:14px;
+  background:rgba(255,255,255,.52); border:1px solid rgba(26,26,26,.09);
+  transition:background .18s, border-color .18s;
+}
+.rx-card:hover{ background:rgba(255,255,255,.8); border-color:rgba(26,26,26,.18); }
+body.dark .rx-card{ background:rgba(255,255,255,.045); border-color:rgba(226,190,150,.13); }
+body.dark .rx-card:hover{ background:rgba(255,255,255,.09); border-color:rgba(226,190,150,.27); }
+.rx-card .k{
+  display:flex; align-items:baseline;
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:13.5px; font-weight:500; color:rgba(26,26,26,.86);
+}
+body.dark .rx-card .k{ color:rgba(240,222,196,.92); }
+.rx-card .k .ar{ margin-left:auto; opacity:.32; font-weight:400; font-size:14px; }
+.rx-card .m{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  margin-top:5px; font-size:11.5px; letter-spacing:.04em;
+  color:rgba(26,26,26,.5);
+}
+body.dark .rx-card .m{ color:rgba(226,190,150,.56); }
+.rx-card .d{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  margin-top:4px; font-size:11.5px; line-height:1.65;
+  color:rgba(26,26,26,.38);
+}
+body.dark .rx-card .d{ color:rgba(226,190,150,.42); }
+
+/* ---- 练习页：一个在呼吸的圆 ---- */
+.rx-wrap{ display:flex; flex-direction:column; align-items:center; padding:4px 0 2px; }
+.rx-ring{
+  position:relative; width:170px; height:170px; flex:none;
+  display:flex; align-items:center; justify-content:center;
+}
+/* 静止的参照环 —— 没有它，涨落看不出幅度，只像一个一直在动的东西 */
+.rx-ring .ref{
+  position:absolute; inset:0; border-radius:50%;
+  border:1px dashed rgba(26,26,26,.14);
+}
+body.dark .rx-ring .ref{ border-color:rgba(226,190,150,.18); }
+/* 🔴 不加 transition：每帧都由 rAF 写 transform，
+   再加 transition 会和它打架，出现滞后和一顿一顿的抖动。 */
+.rx-ring .ball{
+  position:absolute; inset:0; border-radius:50%;
+  background:rgba(26,26,26,.085);
+  border:1px solid rgba(26,26,26,.16);
+  will-change:transform, opacity;
+}
+body.dark .rx-ring .ball{
+  background:rgba(226,190,150,.085); border-color:rgba(226,190,150,.22);
+}
+.rx-ring .txt{ position:relative; z-index:2; text-align:center; }
+.rx-ring .ph{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:14px; letter-spacing:.3em; text-indent:.3em;
+  color:rgba(26,26,26,.72);
+}
+body.dark .rx-ring .ph{ color:rgba(240,222,196,.86); }
+.rx-ring .sc{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  margin-top:7px; font-size:27px; font-weight:200; line-height:1;
+  color:rgba(26,26,26,.5); font-variant-numeric:tabular-nums;
+}
+body.dark .rx-ring .sc{ color:rgba(226,190,150,.66); }
+.rx-round{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  margin-top:15px; font-size:11.5px; letter-spacing:.08em;
+  color:rgba(26,26,26,.4);
+}
+body.dark .rx-round{ color:rgba(226,190,150,.46); }
+.rx-btns{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:12px; }
+.rx-done .rx-btns{ margin-top:9px; justify-content:flex-start; }
+.rx-btn{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; letter-spacing:.06em; cursor:pointer;
+  padding:8px 16px; border-radius:11px; white-space:nowrap;
+  background:none; color:rgba(26,26,26,.66);
+  border:1px solid rgba(26,26,26,.16);
+  transition:background .18s, border-color .18s;
+}
+.rx-btn:hover{ background:rgba(255,255,255,.5); border-color:rgba(26,26,26,.26); }
+body.dark .rx-btn{ color:rgba(226,190,150,.7); border-color:rgba(226,190,150,.22); }
+body.dark .rx-btn:hover{ background:rgba(255,255,255,.06); border-color:rgba(226,190,150,.34); }
+.rx-note{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11px; line-height:1.7; color:rgba(26,26,26,.36);
+  margin-top:11px; padding:0 4px; text-align:center; white-space:pre-wrap;
+}
+body.dark .rx-note{ color:rgba(226,190,150,.42); }
+
+/* ---- 风险拦截：唯一边框最重的那块 ---- */
+.tk-risk{
+  border-radius:14px; padding:15px 16px;
+  background:rgba(255,255,255,.74); border:1px solid rgba(26,26,26,.22);
+}
+body.dark .tk-risk{ background:rgba(255,255,255,.075); border-color:rgba(226,190,150,.34); }
+.tk-risk .t{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:13.5px; font-weight:600; line-height:1.6; color:rgba(26,26,26,.9);
+}
+body.dark .tk-risk .t{ color:rgba(240,222,196,.94); }
+.tk-risk .b{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; line-height:1.82; color:rgba(26,26,26,.66); margin-top:7px;
+  white-space:pre-wrap;
+}
+body.dark .tk-risk .b{ color:rgba(226,190,150,.72); }
+.tk-hot{
+  display:block; text-decoration:none; padding:10px 13px; border-radius:11px; margin-top:8px;
+  background:rgba(255,255,255,.62); border:1px solid rgba(26,26,26,.14);
+  transition:background .18s, border-color .18s;
+}
+.tk-hot:hover{ background:rgba(255,255,255,.88); border-color:rgba(26,26,26,.26); }
+body.dark .tk-hot{ background:rgba(255,255,255,.06); border-color:rgba(226,190,150,.18); }
+body.dark .tk-hot:hover{ background:rgba(255,255,255,.12); border-color:rgba(226,190,150,.32); }
+.tk-hot .hn{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; color:rgba(26,26,26,.8);
+  display:flex; align-items:baseline; gap:9px;
+}
+body.dark .tk-hot .hn{ color:rgba(240,222,196,.88); }
+.tk-hot .hn b{ font-size:15px; font-weight:600; letter-spacing:.02em; white-space:nowrap; }
+.tk-hot .hn .hd{ margin-left:auto; font-size:11px; color:rgba(26,26,26,.42); white-space:nowrap; }
+body.dark .tk-hot .hn .hd{ color:rgba(226,190,150,.48); }
+
+/* ---- 时段 / 方式选择 ---- */
+.tk-slots{ display:flex; flex-wrap:wrap; gap:7px; }
+.tk-slot{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12px; cursor:pointer; padding:8px 12px; border-radius:10px;
+  background:rgba(255,255,255,.5); border:1px solid rgba(26,26,26,.1);
+  color:rgba(26,26,26,.68); transition:background .18s, border-color .18s;
+}
+.tk-slot:hover{ background:rgba(255,255,255,.82); }
+.tk-slot.on{
+  background:rgba(26,26,26,.86); color:#F7F3EA; border-color:rgba(26,26,26,.86);
+}
+body.dark .tk-slot{
+  background:rgba(255,255,255,.05); color:rgba(226,190,150,.66);
+  border-color:rgba(226,190,150,.13);
+}
+body.dark .tk-slot.on{ background:rgba(226,190,150,.9); color:#241811; border-color:rgba(226,190,150,.9); }
+.tk-slot.full{ opacity:.36; cursor:default; text-decoration:line-through; }
+.tk-slot.full:hover{ background:rgba(255,255,255,.5); }
+body.dark .tk-slot.full:hover{ background:rgba(255,255,255,.05); }
+.tk-slot small{ font-size:10.5px; opacity:.68; margin-left:5px; }
+
+/* ---- 机构卡 ---- */
+.tk-org{
+  border-radius:14px; padding:13px 15px; margin-bottom:9px;
+  background:rgba(255,255,255,.52); border:1px solid rgba(26,26,26,.09);
+}
+body.dark .tk-org{ background:rgba(255,255,255,.045); border-color:rgba(226,190,150,.13); }
+.tk-org .on{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:13.5px; font-weight:600; color:rgba(26,26,26,.88);
+}
+body.dark .tk-org .on{ color:rgba(240,222,196,.92); }
+.tk-org .om{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11.5px; color:rgba(26,26,26,.44); margin-top:5px; line-height:1.62;
+}
+body.dark .tk-org .om{ color:rgba(226,190,150,.5); }
+
+/* ---- 提交之后 ---- */
+.tk-ok{
+  border-radius:14px; padding:15px 16px;
+  background:rgba(255,255,255,.68); border:1px solid rgba(26,26,26,.13);
+}
+body.dark .tk-ok{ background:rgba(255,255,255,.06); border-color:rgba(226,190,150,.19); }
+.tk-ok .t{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:13.5px; font-weight:600; color:rgba(26,26,26,.88);
+}
+body.dark .tk-ok .t{ color:rgba(240,222,196,.92); }
+.tk-ok .b{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:12.5px; line-height:1.82; color:rgba(26,26,26,.62); margin-top:6px;
+  white-space:pre-wrap;
+}
+body.dark .tk-ok .b{ color:rgba(226,190,150,.68); }
+.tk-no{
+  font-family:"Source Han Sans SC","PingFang SC",sans-serif;
+  font-size:11px; letter-spacing:.08em; color:rgba(26,26,26,.34); margin-top:10px;
+}
+body.dark .tk-no{ color:rgba(226,190,150,.4); }
